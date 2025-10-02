@@ -1,0 +1,114 @@
+﻿@model _24hstore.Models.KhachHang
+@{
+    ViewBag.Title = "DangNhap";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="login-form">
+        <div class="height360">
+            <div class="main">
+                <form action="" method="POST" class="form" id="form-2">
+                    <h3 class="heading">Đăng nhập</h3>
+                    <h4 class="text-danger">@ViewBag.msg</h4>
+                    <h4 class="text-danger"> @ViewData["blockAccount"]</h4>
+                    <div class="form-group">
+                        <label for="Fullname" class="form-label">Tên tài khoản</label>
+                        @Html.EditorFor(model => model.tendangnhap, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.tendangnhap, "", new { @class = "text-danger" })
+                        <span class="form-message"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="password" class="form-label">Mật khẩu</label>
+                        @Html.EditorFor(model => model.matkhau, new { htmlAttributes = new { @class = "form-control", type = "password" } })
+                        @Html.ValidationMessageFor(model => model.matkhau, "", new { @class = "text-danger" })
+                        <span class="form-message"></span>
+                    </div>
+
+                    <button type="submit" class="form-submit" value="Login" name="login_submit">Đăng nhập</button>
+                    <div class="dont-have-account">
+                        Bạn chưa có tài khoản? <a class="account-register" href="@Url.Action("DangKy", "NguoiDung")">Đăng ký ngay</a>
+                    </div>
+                    @*<div class="dont-have-account">
+                            Quên mật khẩu? <a class="account-register" href="@Url.Action("ForgotPassword", "NguoiDung")">Lấy lại mật khẩu</a>
+                        </div>*@
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+
+<style>
+    .login-form {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        /* background-image: url(../images/6.jpg);*/ /* Sử dụng hình nền tương tự như form đăng ký */
+        background-size: cover;
+        background-position: center;
+        padding: 20px;
+    }
+
+    .height360 {
+        width: 100%;
+        max-width: 400px; /* Giới hạn chiều rộng tối đa của form */
+    }
+
+    .main {
+        background: rgba(255, 255, 255, 0.8); /* Nền trắng trong suốt */
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 5px;
+        background-color: rgba(255, 255, 255, 0.9); /* Input fields hơi trong suốt */
+    }
+
+    .form-submit {
+        width: 100%;
+        padding: 10px;
+        background-color: rgba(0, 123, 255, 0.8); /* Nút đăng nhập hơi trong suốt */
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+        .form-submit:hover {
+            background-color: rgba(0, 86, 179, 0.8);
+        }
+
+    .heading {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .dont-have-account {
+        margin-top: 15px;
+        text-align: center;
+    }
+
+    .account-register {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+        .account-register:hover {
+            text-decoration: underline;
+        }
+</style>

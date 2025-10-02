@@ -1,0 +1,265 @@
+﻿@model IEnumerable<_24hstore.Models.DonHang>
+
+@{
+    ViewBag.Title = "DoanhThu";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+    <div class="store-container">
+        <div class="store-dashboard-header">
+            <h1 class="store-page-title">
+                <i class="fas fa-chart-pie"></i>
+                Thống Kê Doanh Thu
+            </h1>
+            <div class="store-total-revenue">
+                <h2>Tổng Doanh Thu Đạt Được</h2>
+                <div class="store-amount">@String.Format("{0:N0}", @ViewBag.TongDoanhThu) vnđ</div>
+            </div>
+        </div>
+
+        @if (Session["Staff"] != null)
+        {
+            <div class="store-error-message">Bạn không có quyền truy cập trang web này!!!</div>
+        }
+        else
+        {
+            <div class="store-stats-cards">
+                <!-- Daily Revenue -->
+                <div class="store-stat-card">
+                    <div class="store-card-content">
+                        <div class="store-card-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        @using (Html.BeginForm("DoanhThuNgay", "Admin", FormMethod.Post, new { @class = "store-revenue-form" }))
+                        {
+                            <h3 class="store-card-title">Doanh thu theo ngày</h3>
+                            <p class="store-card-description">Xem chi tiết doanh thu và số lượng sản phẩm bán ra trong ngày</p>
+                            <div class="store-form-group">
+                                <input type="date" name="NgayGiao" class="store-form-control" required />
+                            </div>
+                            <button type="submit" class="store-action-button store-view-button">
+                                <i class="fas fa-search"></i>
+                                Kiểm tra
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Monthly Revenue -->
+                <div class="store-stat-card">
+                    <div class="store-card-content">
+                        <div class="store-card-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        @using (Html.BeginForm("DoanhThuThang", "Admin", FormMethod.Post, new { @class = "store-revenue-form" }))
+                        {
+                            <h3 class="store-card-title">Doanh thu theo tháng</h3>
+                            <p class="store-card-description">Thống kê chi tiết doanh thu và sản phẩm trong tháng</p>
+                            <div class="store-form-group">
+                                <input type="date" name="NgayGiao" class="store-form-control" required />
+                            </div>
+                            <button type="submit" class="store-action-button store-view-button">
+                                <i class="fas fa-search"></i>
+                                Kiểm tra
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Yearly Revenue -->
+                <div class="store-stat-card">
+                    <div class="store-card-content">
+                        <div class="store-card-icon">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        @using (Html.BeginForm("DoanhThuNam", "Admin", FormMethod.Post, new { @class = "store-revenue-form" }))
+                        {
+                            <h3 class="store-card-title">Doanh thu theo năm</h3>
+                            <p class="store-card-description">Phân tích doanh thu và hiệu quả kinh doanh theo năm</p>
+                            <div class="store-form-group">
+                                <input type="date" name="NgayGiao" class="store-form-control" required />
+                            </div>
+                            <button type="submit" class="store-action-button store-view-button">
+                                <i class="fas fa-search"></i>
+                                Kiểm tra
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <style>
+    .store-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .store-dashboard-header {
+        background: linear-gradient(135deg, #d6b088 0%, #a47148 100%);
+        padding: 2.5rem;
+        border-radius: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(164, 113, 72, 0.3);
+        color: #fff;
+    }
+
+    .store-page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: white;
+    }
+
+    .store-total-revenue {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .store-amount {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-top: 0.5rem;
+    }
+
+    .store-error-message {
+        color: #dc2626;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: #fee2e2;
+        border-radius: 0.5rem;
+    }
+
+    .store-stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .store-stat-card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .store-stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .store-card-content {
+        padding: 2rem;
+    }
+
+    .store-card-icon {
+        width: 4rem;
+        height: 4rem;
+        background: #faf3ee;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: #a47148;
+        margin-bottom: 1.5rem;
+    }
+
+    .store-card-title {
+        font-size: 1.5rem;
+        color: #502d16;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .store-card-description {
+        color: #666;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+
+    .store-form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .store-form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .store-form-control:focus {
+        outline: none;
+        border-color: #a47148;
+        box-shadow: 0 0 0 3px rgba(164, 113, 72, 0.1);
+    }
+
+    .store-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .store-view-button {
+        background: #a47148;
+        color: white;
+    }
+
+    .store-view-button:hover {
+        background: #8b5e3c;
+    }
+
+    @@media (max-width: 768px) {
+        .store-stats-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .store-card-content {
+            padding: 1.5rem;
+        }
+    }
+    </style>
+
+    @section Scripts {
+        <script>
+        $(document).ready(function () {
+            $('.store-revenue-form').on('submit', function () {
+                var dateInput = $(this).find('input[type="date"]');
+                if (!dateInput.val()) {
+                    alert('Vui lòng chọn ngày!');
+                    return false;
+                }
+            });
+
+            @if (TempData["msgDate"] != null)
+            {
+                @:$('.store-error-message').fadeOut(5000);
+            }
+
+            $('.store-form-control').focus(function() {
+                $(this).closest('.store-stat-card').addClass('active');
+            }).blur(function() {
+                $(this).closest('.store-stat-card').removeClass('active');
+            });
+        });
+        </script>
+    }

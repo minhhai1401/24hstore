@@ -1,0 +1,1323 @@
+﻿@model PagedList.IPagedList<_24hstore.Models.SanPham>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "QLSanPham";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<div class="dashboard-header">
+    <div class="header-content">
+        <h1 class="page-title">
+            <i class="fas fa-box"></i>
+            Quản lý Sản Phẩm
+        </h1>
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-cubes"></i>
+                </div>
+                <div class="stat-details">
+                    <span class="stat-label">Tổng số sản phẩm</span>
+                    <span class="stat-value">@Model.TotalItemCount</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-details">
+                    <span class="stat-label">Cập nhật lần cuối</span>
+                    <span class="stat-datetime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="action-bar">
+        <div class="action-group">
+            <a href="@Url.Action("Create")" class="btn-add">
+                <i class="fas fa-plus"></i>
+                <span>Thêm sản phẩm</span>
+            </a>
+        </div>
+
+        <div class="search-section">
+            @using (Html.BeginForm("QLSanPham", "Admin", FormMethod.Get, new { @class = "search-form" }))
+            {
+                <div class="search-wrapper">
+                    <input id="search"
+                           name="search"
+                           required
+                           type="text"
+                           placeholder="Tìm kiếm sản phẩm..."
+                           value="@ViewBag.Search">
+                    <button type="submit" class="btn-search">
+                        <i class="fas fa-search"></i>
+                        <span>Tìm kiếm</span>
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="product-table-wrapper">
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-tag"></i> Tên sản phẩm</th>
+                    <th><i class="fas fa-image"></i> Hình ảnh</th>
+                    <th><i class="fas fa-dollar-sign"></i> Giá bán</th>
+                    <th><i class="fas fa-percent"></i> Giảm giá</th>
+                    <th><i class="fas fa-boxes"></i> Số lượng tồn</th>
+                    <th><i class="fas fa-tags"></i> Giá khuyến mãi</th>
+                    <th><i class="fas fa-calendar-alt"></i> Ngày cập nhật</th>
+                    <th><i class="fas fa-cogs"></i> Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="product-row">
+                        <td class="product-name">@item.tensp</td>
+                        <td>
+                            <div class="img-wrapper">
+                                <img src="@item.hinh" alt="@item.tensp" class="product-img" />
+                            </div>
+                        </td>
+                        <td class="price">@String.Format("{0:N0}", item.giaban) đ</td>
+                        <td>
+                            <span class="discount-tag">@item.giamgia%</span>
+                        </td>
+                        <td class="stock">@item.soluongton</td>
+                        <td class="sale-price">@String.Format("{0:N0}", item.giakhuyenmai) đ</td>
+                        <td class="update-date">
+                            @(item.ngaycapnhat.HasValue ? item.ngaycapnhat.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="@Url.Action("DetailSP", "Admin", new { id = item.masp })" class="btn-action btn-view" title="Xem chi tiết">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <a href="@Url.Action("Edit", "Admin", new { id = item.masp })" class="btn-action btn-edit" title="Chỉnh sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="@Url.Action("DeleteSP", "Admin", new { id = item.masp })" class="btn-action btn-delete" title="Xóa">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.PageCount > 1)
+    {
+        <div class="pagination">
+            @Html.PagedListPager(
+                Model,
+                page => Url.Action("QLSanPham", new { page = page, search = ViewBag.Search }),
+                new PagedListRenderOptions
+                {
+                    LiElementClasses = new[] { "page-item" },
+                    UlElementClasses = new[] { "pagination-list" },
+                    DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                    DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                    LinkToPreviousPageFormat = "<",  // Thay đổi từ << thành
+                    LinkToNextPageFormat = ">",      // Thay đổi từ >> thành >
+                    DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                    DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                    MaximumPageNumbersToDisplay = 5
+                }
+            )
+        </div>
+    }
+</div>
+
+<style>
+    :root {
+        --primary-color: #4f46e5;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --warning-color: #f59e0b;
+        --info-color: #3b82f6;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --bg-light: #f8fafc;
+        --border-color: #e2e8f0;
+        --primary-light: #818cf8; /* Thêm màu tím nhạt */
+        --primary-dark: #3730a3; /* Thêm màu tím đậm cho gradient */
+    }
+
+    .dashboard-content {
+        padding: 2rem;
+        background: var(--bg-light);
+        min-height: 100vh;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%);
+        padding: 2.5rem;
+        border-radius: 1.25rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+.header-content {
+    position: relative;
+    z-index: 2;
+}
+
+.page-title {
+    color: white;
+    font-size: 2.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.page-title i {
+    font-size: 2rem;
+    opacity: 0.9;
+}
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.stat-details {
+    flex: 1;
+}
+
+.stat-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value,
+.stat-datetime {
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 700;
+    display: block;
+}
+
+/* Responsive styles cho dashboard header */
+@@media (max-width: 768px) {
+    .dashboard-header {
+        padding: 1.5rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+    }
+
+    .stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-value,
+    .stat-datetime {
+        font-size: 1.5rem;
+    }
+}
+
+        /* Different gradient backgrounds for each card */
+        .stats-card:nth-child(1) {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            box-shadow: 0 4px 20px -5px rgba(99, 102, 241, 0.3), 0 2px 10px -3px rgba(168, 85, 247, 0.2);
+        }
+
+        .stats-card:nth-child(2) {
+            background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+            box-shadow: 0 4px 20px -5px rgba(59, 130, 246, 0.3), 0 2px 10px -3px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Hover Effects */
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-card:nth-child(1):hover {
+            box-shadow: 0 8px 25px -5px rgba(99, 102, 241, 0.4), 0 4px 15px -3px rgba(168, 85, 247, 0.3);
+        }
+
+        .stats-card:nth-child(2):hover {
+            box-shadow: 0 8px 25px -5px rgba(59, 130, 246, 0.4), 0 4px 15px -3px rgba(6, 182, 212, 0.3);
+        }
+
+        /* Shine effect on hover */
+        .stats-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient( 45deg, transparent 30%, rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.1) 60%, transparent 70% );
+            transform: rotate(45deg);
+            transition: all 0.8s;
+        }
+
+        .stats-card:hover::after {
+            animation: shine 1.5s ease-out;
+        }
+
+    /* Icon Styles */
+    .stat-icon {
+        position: relative;
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        backdrop-filter: blur(5px);
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover .stat-icon {
+        transform: scale(1.1) rotate(5deg);
+        background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Text Styles */
+    .stats-info {
+        flex: 1;
+    }
+
+    .stat-title {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-valuee {
+        color: white;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+        .stat-valuee.time {
+            font-size: 1.5rem;
+        }
+
+        .stat-valuee .unit {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+    /* Live update indicator */
+    .time-animation {
+        position: relative;
+    }
+
+        .time-animation::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            right: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 0 0 rgba(34, 197, 94, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+    /* Animations */
+    @@keyframes shine {
+        0% {
+            left: -50%;
+            opacity: 0;
+        }
+
+        50% {
+            opacity: 1;
+        }
+
+        100% {
+            left: 100%;
+            opacity: 0;
+        }
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: translateY(-50%) scale(1);
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+        }
+
+        70% {
+            transform: translateY(-50%) scale(1.3);
+            box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+        }
+
+        100% {
+            transform: translateY(-50%) scale(1);
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+        }
+    }
+
+    /* Glassmorphism overlay for depth */
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient( 90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05) );
+        pointer-events: none;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 640px) {
+        .dashboard-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-card {
+            padding: 1.25rem;
+        }
+
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            font-size: 1.25rem;
+        }
+
+        .stat-valuee {
+            font-size: 1.5rem;
+        }
+
+        .stat-title {
+            font-size: 0.85rem;
+        }
+    }
+
+    /* Card bounce animation on load */
+    @@keyframes cardEntrance {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .stats-card {
+        animation: cardEntrance 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+        .stats-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .stats-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+    /* Live time update animation */
+    .time-animation {
+        position: relative;
+    }
+
+        .time-animation::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background-color: #10b981;
+            border-radius: 50%;
+            right: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: pulse 2s infinite;
+        }
+
+    @@keyframes pulse {
+        0% {
+            transform: translateY(-50%) scale(1);
+            opacity: 1;
+        }
+
+        50% {
+            transform: translateY(-50%) scale(1.5);
+            opacity: 0.5;
+        }
+
+        100% {
+            transform: translateY(-50%) scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* Action Bar */
+    .action-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        gap: 1.5rem;
+    }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: #fe7968;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+        .btn-add:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+    .search-wrapper {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .search-form input {
+        width: 300px;
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 0.75rem;
+        outline: none;
+        transition: all 0.2s;
+        font-size: 0.95rem;
+    }
+
+        .search-form input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+    .btn-search {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--primary-color);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+
+        .btn-search:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+    /* Product Table */
+    .product-table-wrapper {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+    }
+
+    /* Table styles */
+    .product-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        background: white;
+    }
+
+        /* Header styles */
+        .product-table th {
+            padding: 1rem 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #2c5282; /* Màu xanh dương đậm */
+            background: linear-gradient(to bottom, #ebf8ff, #e6fffa);
+            border: 1px solid #bee3f8; /* Viền xanh dương nhạt */
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+            .product-table th:hover {
+                background: linear-gradient(to bottom, #e6fffa, #ebf8ff);
+                border-color: #81e6d9; /* Viền xanh lá nhạt khi hover */
+                transform: translateY(-1px);
+            }
+
+            /* Icon styles */
+            .product-table th i {
+                margin-right: 8px;
+                color: #89c4f4;
+            }
+
+        /* Table body styles */
+        .product-table tbody tr {
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+            .product-table tbody tr:hover {
+                background: #f0fff4; /* Màu xanh lá rất nhạt khi hover */
+                transform: scale(1.01);
+            }
+
+        .product-table td {
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+
+    .product-row {
+        transition: background-color 0.2s;
+    }
+
+        .product-row:hover {
+            background-color: #f8fafc;
+        }
+
+    .img-wrapper {
+        width: 120px;
+        height: 100px;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .img-wrapper:hover .product-img {
+        transform: scale(1.1);
+    }
+
+    .product-name {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .price, .sale-price {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .discount-tag {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        background: #fef2f2;
+        color: var(--danger-color);
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .stock {
+        font-weight: 500;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 0.5rem;
+        color: white;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+    .btn-view {
+        background: var(--info-color);
+    }
+
+        .btn-view:hover {
+            background: #2563eb;
+        }
+
+    .btn-edit {
+        background: var(--success-color);
+    }
+
+        .btn-edit:hover {
+            background: #059669;
+        }
+
+    .btn-delete {
+        background: var(--danger-color);
+    }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+    /* Pagination Container */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .pagination-list {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        border-radius: 1rem;
+        background: linear-gradient(145deg, #ffffff, #f0f7ff);
+        box-shadow: 0 4px 15px -3px rgba(79, 70, 229, 0.1), 0 2px 8px -2px rgba(16, 185, 129, 0.1);
+    }
+
+    /* Page Items */
+    .page-item {
+        display: inline-block;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-item a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 2.75rem;
+            height: 2.75rem;
+            padding: 0 0.75rem;
+            border-radius: 0.75rem;
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            background: transparent;
+            border: 2px solid transparent;
+        }
+
+            /* Hover Effects */
+            .page-item a:hover {
+                background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(16, 185, 129, 0.1));
+                transform: translateY(-2px);
+                border-color: rgba(79, 70, 229, 0.2);
+            }
+
+        /* Active State */
+        .page-item.active a {
+            background: linear-gradient(135deg, #4f46e5, #10b981);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.3), 0 2px 6px -1px rgba(16, 185, 129, 0.2);
+        }
+
+            .page-item.active a:hover {
+                transform: translateY(-2px) scale(1.05);
+            }
+
+        /* Disabled State */
+        .page-item.disabled a {
+            color: #9ca3af;
+            pointer-events: none;
+            background: #f1f5f9;
+        }
+
+        /* Previous/Next Buttons */
+        .page-item:first-child a,
+        .page-item:last-child a {
+            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            color: white;
+            font-weight: 600;
+            min-width: 3rem;
+        }
+
+            .page-item:first-child a:hover,
+            .page-item:last-child a:hover {
+                background: linear-gradient(135deg, #4338ca, #2563eb);
+                transform: translateY(-2px) scale(1.05);
+            }
+
+        /* Animation for page change */
+        .page-item a {
+            position: relative;
+            overflow: hidden;
+        }
+
+            .page-item a::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+                transition: width 0.4s ease, height 0.4s ease;
+                transform: translate(-50%, -50%);
+                border-radius: 50%;
+                z-index: 1;
+            }
+
+            .page-item a:hover::after {
+                width: 150%;
+                height: 150%;
+            }
+
+    /* Responsive adjustments */
+    @@media (max-width: 640px) {
+        .pagination-list {
+            padding: 0.5rem;
+            gap: 0.25rem;
+        }
+
+        .page-item a {
+            min-width: 2.25rem;
+            height: 2.25rem;
+            padding: 0 0.5rem;
+            font-size: 0.875rem;
+        }
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .search-wrapper {
+            flex-direction: column;
+        }
+
+        .search-form input {
+            width: 100%;
+        }
+
+        .product-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .img-wrapper {
+            width: 80px;
+            height: 80px;
+        }
+    }
+
+    /* Enhanced Animations and Effects */
+    .stats-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stats-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient( 120deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70% );
+            transform: translateX(-100%);
+        }
+
+        .stats-card:hover::after {
+            transition: transform 0.8s;
+            transform: translateX(100%);
+        }
+
+    /* Table Row Hover Animation */
+    .product-row td {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .product-row:hover td::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--primary-color);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+    }
+
+    .product-row:hover td::after {
+        transform: scaleX(1);
+    }
+
+    /* Button Animations */
+    .btn-action {
+        overflow: hidden;
+    }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        .btn-action:hover::before {
+            width: 120%;
+            height: 120%;
+        }
+
+    /* Search Input Enhancement */
+    .search-form input::placeholder {
+        transition: opacity 0.3s;
+    }
+
+    .search-form input:focus::placeholder {
+        opacity: 0.5;
+    }
+
+    /* Loading Skeleton Animation */
+    @@keyframes shimmer {
+        0% {
+            background-position: -1000px 0;
+        }
+
+        100% {
+            background-position: 1000px 0;
+        }
+    }
+
+    .loading .product-row td {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 1000px 100%;
+        animation: shimmer 2s infinite linear;
+    }
+
+    /* Scroll to top button */
+    .scroll-top-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(100px);
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 1000;
+    }
+
+        .scroll-top-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scroll-top-btn:hover {
+            background: #4338ca;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+    /* Toast notifications */
+    .toast {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 0.75rem;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateX(120%);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+    .toast-content {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .toast-success {
+        border-left: 4px solid var(--success-color);
+    }
+
+    .toast-error {
+        border-left: 4px solid var(--danger-color);
+    }
+
+    .toast i {
+        font-size: 1.25rem;
+    }
+
+    .toast-success i {
+        color: var(--success-color);
+    }
+
+    .toast-error i {
+        color: var(--danger-color);
+    }
+
+    /* Enhanced loading animation */
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+    }
+
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid var(--border-color);
+        border-top-color: var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s infinite linear;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+
+    /* Responsive adjustments */
+    @@media (max-width: 640px) {
+        .dashboard-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-card {
+            padding: 1.25rem;
+        }
+
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            font-size: 1.25rem;
+        }
+
+        .stat-valuee {
+            font-size: 1.5rem;
+        }
+
+        .datetime {
+            color: white;
+            font-size: 1.75rem; /* Increased from previous size */
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s ease;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+            /* Hiệu ứng hover */
+            .datetime:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px -5px rgba(59, 130, 246, 0.4), 0 4px 15px -3px rgba(6, 182, 212, 0.3);
+            }
+            /* Hiệu ứng shine */
+            .datetime::after {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient( 45deg, transparent 30%, rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.1) 60%, transparent 70% );
+                transform: rotate(45deg);
+                transition: all 0.8s;
+            }
+
+            .datetime:hover::after {
+                animation: shine 1.5s ease-out;
+            }
+        /* Hiệu ứng shine animation */
+        @@keyframes shine {
+            0% {
+                left: -50%;
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+        /* Dot animation chỉ thị thời gian thực */
+        .datetime::before {
+            content: '';
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            width: 6px;
+            height: 6px;
+            background: #22c55e;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            animation: pulse 2s infinite;
+        }
+        /* Hiệu ứng nhấp nháy của dot */
+        @@keyframes pulse {
+            0% {
+                transform: translateY(-50%) scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: translateY(-50%) scale(1.5);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(-50%) scale(1);
+                opacity: 1;
+            }
+        }
+        /* Responsive design */
+        @@media (max-width: 640px) {
+            .datetime {
+                font-size: 1rem;
+                padding: 0.75rem 1rem;
+            }
+        }
+</style>
+
+<script>
+
+    // Add these scripts at the bottom of your page
+    document.addEventListener('DOMContentLoaded', function () {
+        // Animate stats counter
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                element.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString();
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Animate all stat values
+        document.querySelectorAll('.stat-valuee').forEach(stat => {
+            const finalValue = parseInt(stat.innerHTML.replace(/,/g, ''));
+            animateValue(stat, 0, finalValue, 2000);
+        });
+
+        // Table row highlight effect
+        const table = document.querySelector('.product-table');
+        if (table) {
+            table.addEventListener('mouseover', (e) => {
+                const row = e.target.closest('tr');
+                if (row && row.classList.contains('product-row')) {
+                    const cells = row.getElementsByTagName('td');
+                    Array.from(cells).forEach((cell, index) => {
+                        cell.style.transition = `transform 0.3s ease ${index * 0.05}s`;
+                        cell.style.transform = 'translateY(-2px)';
+                    });
+                }
+            });
+
+            table.addEventListener('mouseout', (e) => {
+                const row = e.target.closest('tr');
+                if (row && row.classList.contains('product-row')) {
+                    const cells = row.getElementsByTagName('td');
+                    Array.from(cells).forEach(cell => {
+                        cell.style.transform = 'translateY(0)';
+                    });
+                }
+            });
+        }
+
+        // Image zoom effect
+        document.querySelectorAll('.product-img').forEach(img => {
+            img.addEventListener('mousemove', (e) => {
+                const bounds = e.target.getBoundingClientRect();
+                const mouseX = e.clientX - bounds.left;
+                const mouseY = e.clientY - bounds.top;
+                const centerX = bounds.width / 2;
+                const centerY = bounds.height / 2;
+                const moveX = (mouseX - centerX) / 10;
+                const moveY = (mouseY - centerY) / 10;
+
+                e.target.style.transform = `scale(1.1) translate(${moveX}px, ${moveY}px)`;
+            });
+
+            img.addEventListener('mouseleave', (e) => {
+                e.target.style.transform = 'scale(1) translate(0, 0)';
+            });
+        });
+
+        // Search input effects
+        const searchInput = document.querySelector('.search-form input');
+        if (searchInput) {
+            searchInput.addEventListener('focus', () => {
+                searchInput.parentElement.style.transform = 'scale(1.02)';
+            });
+
+            searchInput.addEventListener('blur', () => {
+                searchInput.parentElement.style.transform = 'scale(1)';
+            });
+        }
+
+        // Add smooth scroll to top button
+        const scrollButton = document.createElement('button');
+        scrollButton.innerHTML = '<i class="fas fa-arrow-up"></i>';
+        scrollButton.className = 'scroll-top-btn';
+        document.body.appendChild(scrollButton);
+
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                scrollButton.classList.add('show');
+            } else {
+                scrollButton.classList.remove('show');
+            }
+        });
+
+        scrollButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        //// Add toast notifications
+        //function showToast(message, type = 'success') {
+        //    const toast = document.createElement('div');
+        //    toast.className = `toast toast-${type}`;
+        //    toast.innerHTML = `
+        //    <div class="toast-content">
+        //        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        //        <span>${message}</span>
+        //    </div>
+        //`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Add confirmation dialog for delete action
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const productName = e.target.closest('tr').querySelector('.product-name').textContent;
+
+                if (confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${productName}"?`)) {
+                    window.location.href = e.target.closest('a').href;
+                }
+            });
+        });
+
+        // Add loading animation for table
+        function showLoading() {
+            document.querySelector('.product-table-wrapper').classList.add('loading');
+        }
+
+        function hideLoading() {
+            document.querySelector('.product-table-wrapper').classList.remove('loading');
+        }
+    });
+</script>

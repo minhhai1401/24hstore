@@ -1,0 +1,764 @@
+﻿@model _24hstore.Models.SanPham
+
+@{
+    ViewBag.Title = "Chỉnh sửa sản phẩm";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<div class="container">
+    @using (Html.BeginForm("Edit", "Admin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.masp)
+
+        <div class="dashboard-header">
+            <h1 class="page-title">
+                <i class="fas fa-edit"></i>
+                Chỉnh Sửa Sản Phẩm
+            </h1>
+            <div class="stat-item">
+                <div class="product-info">
+                    Mã sản phẩm: @Model.masp
+                </div>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <!-- Phần input bên trái -->
+            <div class="input-section">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.tensp, "Tên sản phẩm", new { @class = "form-label" })
+                    @Html.EditorFor(model => model.tensp, new { htmlAttributes = new { @class = "form-control", @required = "required" } })
+                    @Html.ValidationMessageFor(model => model.tensp, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.giaban, "Giá bán", new { @class = "form-label" })
+                    @Html.EditorFor(model => model.giaban, new { htmlAttributes = new { @class = "form-control", @type = "number", @min = "0" } })
+                    @Html.ValidationMessageFor(model => model.giaban, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.giamgia, "Giảm giá (%)", new { @class = "form-label" })
+                    @Html.EditorFor(model => model.giamgia, new { htmlAttributes = new { @class = "form-control", @type = "number", @min = "0", @max = "100" } })
+                    @Html.ValidationMessageFor(model => model.giamgia, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.soluongton, "Số lượng tồn", new { @class = "form-label" })
+                    @Html.EditorFor(model => model.soluongton, new { htmlAttributes = new { @class = "form-control", @type = "number", @min = "0" } })
+                    @Html.ValidationMessageFor(model => model.soluongton, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.idDanhmuc, "Danh mục", new { @class = "form-label" })
+                    @Html.DropDownList("idDanhmuc", ViewBag.fulllist as SelectList, "Chọn danh mục", new { @class = "form-control", @required = "required" })
+                    @Html.ValidationMessageFor(model => model.idDanhmuc, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <!-- Phần upload ảnh bên phải -->
+            <div class="image-upload-section">
+                <div class="main-image-upload">
+                    <h3 class="image-upload-title">Ảnh đại diện</h3>
+                    <div class="upload-container">
+                        <div class="image-preview">
+                            <img src="@Model.hinh" class="preview-img" id="pictureUpload">
+                            <div class="upload-overlay">
+                                <i class="fas fa-camera"></i>
+                                <span class="upload-text">Tải ảnh lên</span>
+                            </div>
+                        </div>
+                        <input type="file" name="fileUpload" id="fileUpload" accept="image/*" class="file-input">
+                        @Html.HiddenFor(model => model.hinh)
+                    </div>
+                </div>
+
+                @if (Model.idthuvien != null)
+                {
+                    <div class="gallery-upload">
+                        <h3 class="image-upload-title">Thư viện ảnh</h3>
+                        <div class="gallery-grid">
+                            @foreach (var item in ViewBag.listsp)
+                            {
+                                <!-- Gallery item 1 -->
+                                <div class="gallery-item">
+                                    <div class="image-preview">
+                                        <img src="@item.thuvienanh.img1" class="preview-img" id="pictureUpload1">
+                                        <div class="upload-overlay">
+                                            <i class="fas fa-camera"></i>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="uploadhin" name="uploadhin" accept="image/*" class="file-input">
+                                    <input type="hidden" id="hinh1" name="hinh1" value="@item.thuvienanh.img1">
+                                </div>
+
+                                <!-- Gallery item 2 -->
+                                <div class="gallery-item">
+                                    <div class="image-preview">
+                                        <img src="@item.thuvienanh.img2" class="preview-img" id="pictureUpload2">
+                                        <div class="upload-overlay">
+                                            <i class="fas fa-camera"></i>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="uploadhin1" name="uploadhin1" accept="image/*" class="file-input">
+                                    <input type="hidden" id="hinh2" name="hinh2" value="@item.thuvienanh.img2">
+                                </div>
+
+                                <!-- Gallery item 3 -->
+                                <div class="gallery-item">
+                                    <div class="image-preview">
+                                        <img src="@item.thuvienanh.img3" class="preview-img" id="pictureUpload3">
+                                        <div class="upload-overlay">
+                                            <i class="fas fa-camera"></i>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="uploadhin2" name="uploadhin2" accept="image/*" class="file-input">
+                                    <input type="hidden" id="hinh3" name="hinh3" value="@item.thuvienanh.img3">
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Editor section -->
+        <div class="description-editor">
+            <h3 class="editor-title">Mô tả sản phẩm</h3>
+            @Html.TextAreaFor(model => model.mota, new { @class = "form-control editor" })
+            @Html.ValidationMessageFor(model => model.mota, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-save">
+                <i class="fas fa-save"></i>
+                Lưu thay đổi
+            </button>
+            <a href="@Url.Action("QLSanPham", "Admin")" class="btn btn-cancel">
+                <i class="fas fa-times"></i>
+                Hủy
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: white;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        backdrop-filter: blur(10px);
+        max-width: fit-content;
+        display: inline-block;
+    }
+
+    /* Form container và grid */
+    .form-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .input-section {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        transition: all 0.2s ease;
+        font-size: 0.925rem;
+    }
+
+        .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            outline: none;
+        }
+
+    /* Image upload section */
+    .image-upload-section {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .main-image-upload {
+        margin-bottom: 2rem;
+    }
+
+    .image-upload-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+
+    .upload-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        max-width: 300px;
+        margin: 0 auto;
+    }
+
+    .image-preview {
+        width: 100%;
+        height: 100%;
+        border-radius: 0.75rem;
+        border: 2px dashed #e5e7eb;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .image-preview:hover {
+            border-color: #4f46e5;
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+    .preview-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .upload-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+        .upload-overlay i {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+    .upload-text {
+        color: white;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .image-preview:hover .upload-overlay {
+        opacity: 1;
+    }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .gallery-item {
+        aspect-ratio: 1;
+    }
+
+    /* Editor section */
+    .description-editor {
+        margin-top: 2rem;
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .editor-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+
+    /* Button styles */
+    .button-group {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        background: #4f46e5;
+        color: white;
+    }
+
+        .btn-save:hover {
+            background: #4338ca;
+        }
+
+    .btn-cancel {
+        background: #64748b;
+        color: white;
+    }
+
+        .btn-cancel:hover {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+    .file-input {
+        display: none;
+    }
+
+    /* Tùy chỉnh select */
+    select.form-control {
+        appearance: none;
+        background-color: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        font-size: 0.925rem;
+        color: #1f2937;
+        width: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1.25rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+        select.form-control:hover {
+            border-color: #d1d5db;
+        }
+
+        select.form-control:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+    /* Validation Messages */
+    .text-danger {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    /* Editor custom styles */
+    .editor {
+        min-height: 200px;
+        resize: vertical;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .form-container {
+            grid-template-columns: 1fr;
+        }
+
+        .gallery-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            justify-content: center;
+        }
+    }
+
+    /* Hover and Focus states */
+    .image-preview:focus-within {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .gallery-item .image-preview:hover .upload-overlay {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    /* Animation effects */
+    .btn {
+        transition: transform 0.1s ease;
+    }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+    /* Additional feedback states */
+    .form-control:disabled {
+        background-color: #f3f4f6;
+        cursor: not-allowed;
+    }
+
+    .form-control.success {
+        border-color: #059669;
+    }
+
+    .form-control.error {
+        border-color: #dc2626;
+    }
+
+    /* Loading state for image upload */
+    .image-preview.loading::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .image-preview.loading::before {
+        content: "";
+        width: 2rem;
+        height: 2rem;
+        border: 2px solid #e5e7eb;
+        border-top-color: #4f46e5;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: translate(-50%, -50%) rotate(360deg);
+        }
+    }
+
+    /* Additional product info styling in header */
+    .product-info {
+        color: white;
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 200px; /* Điều chỉnh độ rộng tối đa tùy theo nhu cầu */
+    }
+
+
+        .product-info::before {
+            content: "";
+            display: block;
+            width: 0.5rem;
+            height: 0.5rem;
+            background-color: #34d399;
+            border-radius: 50%;
+        }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        background: white;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transform: translateX(120%);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid #059669;
+        }
+
+        .notification.error {
+            border-left: 4px solid #dc2626;
+        }
+
+        .notification i {
+            font-size: 1.25rem;
+        }
+
+        .notification.success i {
+            color: #059669;
+        }
+
+        .notification.error i {
+            color: #dc2626;
+        }
+
+    /* Thêm animation cho spinner */
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .fa-spinner {
+        animation: spin 1s linear infinite;
+    }
+</style>
+@section Scripts {
+    <!-- CKEditor -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/40.0.0/classic/ckeditor.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            ClassicEditor
+                .create(document.querySelector('#editor'), {
+                    toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'insertTable', 'mediaEmbed', '|', 'undo', 'redo'],
+                    language: 'vi'
+                })
+                .catch(error => {
+                    console.error(error);
+                });
+            // Khởi tạo CKEditor cho phần mô tả
+            CKEDITOR.replace('mota', {
+                height: 300,
+                removeButtons: 'About,Source',
+                toolbar: [
+                    { name: 'clipboard', items: ['Cut', 'Copy', 'Paste', 'PasteText', '-', 'Undo', 'Redo'] },
+                    { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
+                    { name: 'paragraph', items: ['NumberedList', 'BulletedList', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'] },
+                    { name: 'links', items: ['Link', 'Unlink'] },
+                    { name: 'insert', items: ['Image', 'Table'] },
+                    { name: 'styles', items: ['Styles', 'Format'] }
+                ]
+            });
+
+            // Xử lý preview ảnh đại diện
+            function readURL(input, previewId) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    const preview = $(`#${previewId}`);
+                    const container = preview.closest('.image-preview');
+
+                    // Thêm trạng thái loading
+                    container.addClass('loading');
+
+                    reader.onload = function (e) {
+                        preview.attr('src', e.target.result);
+                        // Loại bỏ trạng thái loading sau khi tải xong
+                        container.removeClass('loading');
+                    }
+
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+
+            // Xử lý click vào overlay để trigger input file
+            $('.upload-overlay').click(function (e) {
+                e.preventDefault();
+                $(this).closest('.upload-container, .gallery-item')
+                    .find('input[type="file"]')
+                    .trigger('click');
+            });
+
+            // Xử lý preview ảnh đại diện chính
+            $('#fileUpload').change(function () {
+                readURL(this, 'pictureUpload');
+            });
+
+            // Xử lý preview ảnh thư viện
+            $('#uploadhin').change(function () {
+                readURL(this, 'pictureUpload1');
+            });
+
+            $('#uploadhin1').change(function () {
+                readURL(this, 'pictureUpload2');
+            });
+
+            $('#uploadhin2').change(function () {
+                readURL(this, 'pictureUpload3');
+            });
+
+            // Validation form trước khi submit
+            $('form').submit(function (e) {
+                let isValid = true;
+                const requiredFields = ['tensp', 'giaban', 'soluongton', 'idDanhmuc'];
+
+                // Kiểm tra các trường bắt buộc
+                requiredFields.forEach(field => {
+                    const input = $(`#${field}`);
+                    if (!input.val()) {
+                        input.addClass('error');
+                        isValid = false;
+                    } else {
+                        input.removeClass('error');
+                    }
+                });
+
+                // Kiểm tra giá trị hợp lệ
+                const giaban = $('#giaban').val();
+                const giamgia = $('#giamgia').val();
+                const soluongton = $('#soluongton').val();
+
+                if (giaban && giaban < 0) {
+                    $('#giaban').addClass('error');
+                    isValid = false;
+                }
+
+                if (giamgia && (giamgia < 0 || giamgia > 100)) {
+                    $('#giamgia').addClass('error');
+                    isValid = false;
+                }
+
+                if (soluongton && soluongton < 0) {
+                    $('#soluongton').addClass('error');
+                    isValid = false;
+                }
+
+                // Animation khi submit
+                if (isValid) {
+                    $('.btn-save').prepend('<i class="fas fa-spinner fa-spin mr-2"></i>');
+                    $('.btn-save').prop('disabled', true);
+                } else {
+                    e.preventDefault();
+                    // Hiệu ứng shake cho các trường lỗi
+                    $('.error').closest('.form-group').effect('shake', { times: 2, distance: 5 }, 500);
+                    // Scroll đến trường lỗi đầu tiên
+                    $('html, body').animate({
+                        scrollTop: $('.error').first().offset().top - 100
+                    }, 500);
+                }
+            });
+
+            // Xử lý animation hover cho gallery items
+            $('.gallery-item').hover(
+                function () {
+                    $(this).find('.upload-overlay').css('opacity', '1');
+                },
+                function () {
+                    $(this).find('.upload-overlay').css('opacity', '0');
+                }
+            );
+
+            // Xử lý real-time validation
+            $('.form-control').on('input', function () {
+                const $this = $(this);
+                if ($this.val()) {
+                    $this.removeClass('error');
+                }
+            });
+
+            // Xử lý số tiền tự động format
+            $('#giaban').on('input', function (e) {
+                // Lấy giá trị hiện tại và loại bỏ tất cả các ký tự không phải số
+                let value = $(this).val().replace(/[^0-9]/g, '');
+
+                // Nếu là chuỗi rỗng thì return
+                if (!value) {
+                    $(this).val('');
+                    return;
+                }
+
+                // Chuyển đổi sang số
+                let number = parseInt(value);
+
+                // Format số theo định dạng tiền tệ Việt Nam
+                let formattedValue = new Intl.NumberFormat('vi-VN', {
+                    style: 'decimal',
+                    maximumFractionDigits: 0,
+                    minimumFractionDigits: 0
+                }).format(number);
+
+                // Cập nhật giá trị vào input
+                $(this).val(formattedValue);
+            });
+
+            // Thêm xử lý khi submit form
+            $('form').submit(function (e) {
+                // Lấy giá trị từ input giá bán
+                let priceValue = $('#giaban').val();
+
+                // Loại bỏ tất cả dấu phẩy và định dạng để lấy số nguyên
+                priceValue = priceValue.replace(/[^0-9]/g, '');
+
+                // Cập nhật lại giá trị vào input trước khi submit
+                $('#giaban').val(priceValue);
+            });
+
+        // Function hiện thông báo
+        function showNotification(message, type = 'success') {
+            const notification = $(`
+                        <div class="notification ${type}">
+                            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                            <span>${message}</span>
+                        </div>
+                    `).appendTo('body');
+
+            setTimeout(() => {
+                notification.addClass('show');
+            }, 100);
+
+            setTimeout(() => {
+                notification.removeClass('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+}

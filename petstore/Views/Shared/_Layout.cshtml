@@ -1,0 +1,1427 @@
+﻿<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24h Store - Cửa hàng tiện lợi</title>
+    <link rel="shortcut icon" type="image/png" href="~/Content/admin/img/24hstore.logo.png" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta2/css/all.min.css" />
+</head>
+    <div id="x7g4k9_overlay" class="x7g4k9_overlay">
+        <div class="x7g4k9_wrapper">
+            <div class="x7g4k9_loader">
+                <svg class="x7g4k9_loadercircle" viewBox="0 0 50 50">
+                    <circle class="x7g4k9_loaderpath" cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
+                </svg>
+            </div>
+            <div class="x7g4k9_loadtrack">
+                <div class="x7g4k9_loadbar"></div>
+            </div>
+            <div class="x7g4k9_status">Loading...</div>
+        </div>
+    </div>
+    <header class="store-header">
+        <nav class="store-nav">
+            <div class="store-nav__brand">
+                <a href="@Url.Action("ListSanPham", "SanPham")">
+                    <div class="store-nav__logo-container">
+                        <img class="store-nav__logo" src="~/Content/admin/img/24hstore.logo.png" alt="24h Store">
+                        <span class="store-nav__logo-text">24H Store</span>
+                    </div>
+                </a>
+                <ul class="store-nav__menu">
+                    <li><a href="/" class="store-nav__link">Trang chủ</a></li>
+                    <li><a href="@Url.Action("TatCaSanPham", "SanPham")" class="store-nav__link">Sản phẩm</a></li>
+                    <li><a href="@Url.Action("Index", "Home")" class="store-nav__link">Khuyến mãi</a></li>
+                    @if (Session["TaiKhoan"] != null)
+                    {
+                        <li>
+                            <a href="@Url.Action("Index", "XemDonHang")" class="store-nav__link">Đơn hàng</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <form class="store-search" action="@Url.Action("TimKiem", "TimKiem")" method="get" id="formSearch">
+                <input type="text" name="search" id="message" class="store-search__input" placeholder="Tìm kiếm...">
+                <button type="button" id="btnTalk" class="store-search__voice">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                <button type="submit" class="store-search__button">
+                    <i class="fa fa-search"></i>
+                </button>
+            </form>
+
+            <div class="store-actions">
+                <div class="store-actions__user">
+                    @if (Session["TaiKhoan"] != null)
+                    {
+                        <span>@Session["Username"].ToString()</span>
+                        <a href="@Url.Action("DangXuat", "NguoiDung")" class="store-nav__link">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("DangNhap", "NguoiDung")" class="store-actions__login">
+                            <i class="fa fa-user"></i> Đăng nhập
+                        </a>
+                    }
+                </div>
+                <div class="store-actions__cart">
+                    @Html.Action("GioHangPartial", "GioHang")
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main style="margin-top: 95px;">
+        @RenderBody()
+    </main>
+
+    <footer class="store-footer">
+        <div class="store-footer__content">
+            <div class="store-footer__section">
+                <h3 class="store-footer__title">Giới thiệu</h3>
+                <p>Website 24H STORE - Cửa hàng tiện lợi</p>
+                <div class="store-footer__social">
+                    <a href="#" class="store-footer__social-link">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="store-footer__social-link">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" class="store-footer__social-link">
+                        <i class="fab fa-google"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="store-footer__section">
+                <h3 class="store-footer__title">Liên hệ</h3>
+                <p><i class="fas fa-map-marker-alt"></i> Địa chỉ: 350 Phạm Văn Đồng, Tân Hương, Tân Phú, TP Hồ Chí Minh</p>
+                <p><i class="fas fa-envelope"></i> Email: haip140124@gmail.com</p>
+                <p><i class="fas fa-phone"></i> Sđt: 0377108687</p>
+            </div>
+
+            <div class="store-footer__section">
+                <h3 class="store-footer__title">Fanpage</h3>
+                <img width="250" src="~/Content/admin/img/GRO_store (2).jpg" alt="Fanpage">
+            </div>
+        </div>
+
+        <div class="store-footer__bottom">
+            <p>© 2025 24h Store. Xin Hân Hạnh Phục Vụ.</p>
+        </div>
+    </footer>
+
+    <div class="store-scroll-top">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/ckfinder")
+    @Scripts.Render("~/bundles/ckeditor")
+    <script src="~/Content/scripts/ckfinder/ckfinder.js"></script>
+    <script src="~/Content/scripts/ckeditor/ckeditor.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @RenderSection("upload", required: false)
+    @RenderSection("scripts", required: false)
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const loadingOverlay = document.getElementById('x7g4k9_overlay');
+            const img = new Image();
+            const footer = document.querySelector('.store-footer');
+            img.src = '~/Content/admin/img/24hstore.logo.png';
+
+            Promise.race([
+                new Promise(resolve => img.onload = resolve),
+                new Promise(resolve => setTimeout(resolve, 300))
+            ]).then(() => {
+                loadingOverlay.classList.add('x7g4k9_hidden');
+                setTimeout(() => {
+                    loadingOverlay.style.display = 'none';
+                    // Show footer with animation
+                    if (footer) {
+                        footer.style.opacity = '1';
+                        footer.style.transform = 'translateY(0)';
+                    }
+                }, 300);
+            });
+        });
+
+        $(document).ready(function () {
+            // Back to Top Button
+            const scrollTopBtn = document.querySelector('.store-scroll-top');
+
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 200) {
+                    scrollTopBtn.classList.add('visible');
+                } else {
+                    scrollTopBtn.classList.remove('visible');
+                }
+            });
+
+            scrollTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+
+            function updateCartCount(newCount) {
+                const counter = document.getElementById('cart-counter');
+                if (counter) {
+                    counter.textContent = newCount;
+                    counter.classList.add('cart-bump');
+                    setTimeout(() => counter.classList.remove('cart-bump'), 300);
+                }
+            }
+
+            // Xử lý sự kiện thêm vào giỏ hàng
+            $(document).on('click', '.add-to-cart-btn', function (e) {
+                e.preventDefault();
+                const productId = $(this).data('product-id');
+                const currentUrl = window.location.href;
+                const button = $(this);
+
+                // Thêm trạng thái loading
+                button.addClass('loading');
+                button.prop('disabled', true);
+
+                // Gọi action ThemGioHang bằng Ajax
+                $.ajax({
+                    url: `/GioHang/ThemGioHang`,
+                    data: { id: productId, strURL: currentUrl },
+                    success: function (response) {
+                        if (response) {
+                            // Gọi action GioHangPartial để lấy view mới
+                            $.get('/GioHang/GioHangPartial', function (result) {
+                                // Cập nhật phần giỏ hàng bằng kết quả mới
+                                $('.store-actions__cart').html(result);
+                            });
+
+                            // Hiển thị thông báo thành công
+                            if (TempData["themthanhcong"] != null) {
+                                alert("Thêm sản phẩm thành công");
+                            }
+                        }
+                    },
+                    error: function () {
+                        alert('Có lỗi xảy ra khi thêm vào giỏ hàng');
+                    },
+                    complete: function () {
+                        setTimeout(() => {
+                            button.removeClass('loading');
+                            button.prop('disabled', false);
+                        }, 800);
+                    }
+                });
+            });
+
+
+            // Responsive Menu
+            const menuToggle = document.createElement('button');
+            menuToggle.className = 'store-nav__toggle';
+            menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            document.querySelector('.store-nav__brand').appendChild(menuToggle);
+
+            const menu = document.querySelector('.store-nav__menu');
+            menuToggle.addEventListener('click', () => {
+                menu.classList.toggle('active');
+                menuToggle.classList.toggle('active');
+            });
+
+            // Voice Search
+            var message = document.querySelector('#message');
+            var SpeechRecognition = SpeechRecognition || webkitSpeechRecognition;
+            var SpeechGrammarList = SpeechGrammarList || webkitSpeechGrammarList;
+
+            var grammar = '#JSGF V1.0;'
+
+            var recognition = new SpeechRecognition();
+            var speechRecognitionList = new SpeechGrammarList();
+            speechRecognitionList.addFromString(grammar, 1);
+            recognition.grammars = speechRecognitionList;
+            recognition.lang = 'vi-VN';
+            recognition.interimResults = true;
+
+            // Thêm animation khi đang ghi âm
+            const voiceBtn = document.querySelector('#btnTalk');
+
+            recognition.onstart = function () {
+                voiceBtn.classList.add('recording');
+                voiceBtn.innerHTML = '<i class="fa-solid fa-microphone-lines"></i>';
+            };
+
+            recognition.onend = function () {
+                voiceBtn.classList.remove('recording');
+                voiceBtn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+            };
+
+            recognition.onresult = function (event) {
+                var lastResult = event.results.length - 1;
+                var content = event.results[lastResult][0].transcript;
+                var productBrandField = $('input[name="search"]');
+                productBrandField.val(content.replace('.', ''));
+
+                // Thêm hiệu ứng highlight khi có kết quả
+                productBrandField.addClass('voice-result');
+                setTimeout(() => productBrandField.removeClass('voice-result'), 1000);
+            };
+
+            recognition.onerror = function (event) {
+                message.textContent = 'Đã xảy ra lỗi khi nhận dạng giọng nói: ' + event.error;
+                voiceBtn.classList.remove('recording');
+            };
+
+            document.querySelector('#btnTalk').addEventListener('click', function () {
+                recognition.start();
+            });
+
+            // Search History
+            $("#message").on("keydown", function search(e) {
+                if (e.keyCode == 13) {
+                    var input = document.getElementById("message").value;
+                    searchHistory(input);
+                    const cat = localStorage.getItem('searchHistory');
+                    setCookie('searchname', encodeURIComponent(cat), 7);
+                }
+            });
+
+            // Add some animations for search suggestions
+            const searchInput = document.querySelector('.store-search__input');
+            const searchSuggestions = document.createElement('div');
+            searchSuggestions.className = 'store-search__suggestions';
+            document.querySelector('.store-search').appendChild(searchSuggestions);
+
+            searchInput.addEventListener('focus', () => {
+                const history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+                if (history.length > 0) {
+                    searchSuggestions.innerHTML = history
+                        .filter(item => item)
+                        .map(item => `<div class="store-search__suggestion">${item}</div>`)
+                        .join('');
+                    searchSuggestions.style.display = 'block';
+                }
+            });
+
+            searchInput.addEventListener('blur', () => {
+                setTimeout(() => {
+                    searchSuggestions.style.display = 'none';
+                }, 200);
+            });
+
+            // Helper functions
+            function setCookie(name, value, days) {
+                var expires = "";
+                if (days) {
+                    var date = new Date();
+                    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                    expires = "; expires=" + date.toUTCString();
+                }
+                document.cookie = name + "=" + (value || "") + expires + "; path=/";
+            }
+
+            function searchHistory(input) {
+                const maxHistoryLength = 3;
+                const history = JSON.parse(localStorage.getItem('searchHistory') || '["","",""]');
+                const isHistoryMaxed = history.length === maxHistoryLength;
+                const workingHistory = isHistoryMaxed ? history.slice(1) : history;
+                const updatedHistory = workingHistory.concat(input);
+                localStorage.setItem('searchHistory', JSON.stringify(updatedHistory));
+            }
+        });
+
+        // Add these new styles to complement the JavaScript functionality
+        const newStyles = document.createElement('style');
+        newStyles.textContent = `
+                                            .store-nav__toggle {
+                                                display: none;
+                                                background: none;
+                                                border: none;
+                                                color: var(--primary-color);
+                                                font-size: 1.5rem;
+                                                cursor: pointer;
+                                            }
+
+                                            @@media (max-width: 968px) {
+                                                .store-nav__toggle {
+                                                    display: block;
+                                                }
+
+                                                .store-nav__menu {
+                                                    display: none;
+                                                    position: absolute;
+                                                    top: 100%;
+                                                    left: 0;
+                                                    right: 0;
+                                                    background: var(--white);
+                                                    padding: 1rem;
+                                                    box-shadow: var(--shadow);
+                                                }
+
+                                                .store-nav__menu.active {
+                                                    display: block;
+                                                }
+
+                                                .store-nav__menu li {
+                                                    margin: 0.5rem 0;
+                                                }
+                                            }
+
+                                            .store-search__input.voice-result {
+                                                animation: highlight 1s ease-out;
+                                            }
+
+                                            @@keyframes highlight {
+                                                0% { background-color: var(--accent-color); }
+                                                100% { background-color: var(--white); }
+                                            }
+
+                                            .recording {
+                                                animation: pulse 1.5s infinite;
+                                                color: var(--accent-color) !important;
+                                            }
+
+                                            @@keyframes pulse {
+                                                0% { transform: scale(1); }
+                                                50% { transform: scale(1.2); }
+                                                100% { transform: scale(1); }
+                                            }
+
+                                            .store-search__suggestions {
+                                                position: absolute;
+                                                top: 100%;
+                                                left: 0;
+                                                right: 0;
+                                                background: var(--white);
+                                                border-radius: 0 0 10px 10px;
+                                                box-shadow: var(--shadow);
+                                                display: none;
+                                                z-index: 1000;
+                                            }
+
+                                            .store-search__suggestion {
+                                                padding: 0.5rem 1rem;
+                                                cursor: pointer;
+                                                transition: background-color 0.3s;
+                                            }
+
+                                            .store-search__suggestion:hover {
+                                                background-color: var(--light-bg);
+                                            }
+                                        `;
+        document.head.appendChild(newStyles);
+    </script>
+
+    <style>
+        .x7g4k9_overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 1;
+            transition: opacity 0.5s ease-out;
+        }
+
+            .x7g4k9_overlay.x7g4k9_hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+        .x7g4k9_wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .x7g4k9_brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: x7g4k9_float 2s ease-in-out infinite;
+        }
+
+        .x7g4k9_brandimg {
+            width: 60px; /* Giảm kích thước ảnh */
+            height: 60px; /* Đảm bảo ảnh không bị méo */
+            max-width: 100%; /* Giữ ảnh không vượt quá kích thước thực */
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .x7g4k9_brandtext {
+            margin-top: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .x7g4k9_loader {
+            width: 50px;
+            height: 50px;
+            animation: x7g4k9_rotate 2s linear infinite;
+        }
+
+        .x7g4k9_loadercircle {
+            width: 100%;
+            height: 100%;
+            transform-origin: center;
+        }
+
+        .x7g4k9_loaderpath {
+            stroke: #3498db;
+            stroke-linecap: round;
+            animation: x7g4k9_dash 1.5s ease-in-out infinite;
+        }
+
+        .x7g4k9_loadtrack {
+            width: 200px;
+            height: 4px;
+            background: #ecf0f1;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .x7g4k9_loadbar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transform-origin: left;
+            animation: x7g4k9_progress 2s ease-in-out infinite;
+        }
+
+        .x7g4k9_status {
+            color: #7f8c8d;
+            font-size: 16px;
+            letter-spacing: 1px;
+            animation: x7g4k9_pulse 2s ease-in-out infinite;
+        }
+
+        @@keyframes x7g4k9_float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @@keyframes x7g4k9_rotate {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @@keyframes x7g4k9_dash {
+            0% {
+                stroke-dasharray: 1, 150;
+                stroke-dashoffset: 0;
+            }
+
+            50% {
+                stroke-dasharray: 90, 150;
+                stroke-dashoffset: -35;
+            }
+
+            100% {
+                stroke-dasharray: 90, 150;
+                stroke-dashoffset: -124;
+            }
+        }
+
+        @@keyframes x7g4k9_progress {
+            0% {
+                transform: scaleX(0);
+            }
+
+            50% {
+                transform: scaleX(0.7);
+            }
+
+            100% {
+                transform: scaleX(1);
+            }
+        }
+
+        @@keyframes x7g4k9_pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+    <style>
+        :root {
+            --primary-color: #3498db; /* Xanh dương nhạt chủ đạo */
+            --primary-light: #5dade2; /* Xanh dương nhạt hơn */
+            --primary-dark: #2980b9; /* Xanh dương đậm */
+            --secondary-color: #ecf0f1; /* Màu nền nhạt */
+            --accent-color: #e74c3c; /* Màu nhấn */
+            --text-color: #2c3e50; /* Màu chữ chính */
+            --light-text: #7f8c8d; /* Màu chữ nhạt */
+            --white: #ffffff;
+            --shadow: 0 2px 10px rgba(52, 152, 219, 0.1);
+            --gradient: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            --menu-gradient: linear-gradient(120deg, var(--primary-light) 0%, var(--primary-color) 100%);
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--secondary-color);
+        }
+
+        .store-footer {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 50%, var(--primary-light) 100%);
+            padding: 3rem 0 0;
+            position: relative;
+            overflow: hidden;
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+            /* Thêm class này để animation mượt mà hơn */
+            .store-footer.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        /* Đảm bảo footer luôn ở cuối trang */
+        main {
+            min-height: calc(100vh - 95px - 400px); /* 95px là header height, 400px là approximate footer height */
+        }
+        /* Header Styles */
+        .store-header {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+
+        .store-nav__logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-height: 40px;
+        }
+
+        .store-nav__logo {
+            width: 50px;
+            height: auto;
+            transition: transform 0.3s;
+        }
+
+        .store-nav__logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .store-nav__logo-container:hover .store-nav__logo {
+            transform: rotate(10deg);
+        }
+
+        .store-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            gap: 2rem;
+        }
+
+        /* Logo và Menu container */
+        .store-nav__brand {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-shrink: 0;
+        }
+
+        .store-nav__logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .store-nav__logo {
+            width: 40px; /* Giảm kích thước logo */
+            height: auto;
+            transition: transform 0.3s;
+        }
+
+        /* Menu styles */
+        .store-nav__menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        /* Search Bar */
+        .store-search {
+            flex: 1;
+            max-width: 400px;
+            min-width: 200px;
+            margin: 0 1rem;
+        }
+
+        /* User Actions */
+        .store-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* Menu Item Styles */
+        .store-nav__link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            color: var(--white) !important;
+            background: var(--menu-gradient);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+            .store-nav__link:hover {
+                background: var(--white);
+                color: var(--primary-color) !important;
+                box-shadow: 0 2px 8px rgba(52, 152, 219, 0.2);
+                transform: translateY(-2px);
+            }
+
+        /* User Logged In Style */
+        .store-actions__user {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem 1rem;
+            background: var(--menu-gradient);
+            border-radius: 25px;
+            color: var(--white);
+        }
+
+            .store-actions__user span {
+                font-weight: 500;
+                font-size: 0.9rem;
+            }
+
+            .store-actions__user .store-nav__link {
+                padding: 0.4rem;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.2);
+            }
+        /* Menu styles - Updated */
+        .store-nav__menu {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        .store-nav__link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: var(--white);
+            transition: all 0.4s ease;
+            z-index: -1;
+            border-radius: 25px;
+        }
+
+        .store-nav__link:hover {
+            color: var(--primary-color) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+        }
+
+            .store-nav__link:hover::before {
+                width: 100%;
+            }
+
+        /* Search Bar */
+        .store-search {
+            flex: 0 1 400px;
+            position: relative;
+        }
+
+        .store-search__input {
+            width: 100%;
+            padding: 0.8rem 3.5rem 0.8rem 1.5rem;
+            border: 2px solid var(--primary-light);
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s;
+            background: var(--secondary-color);
+            font-size: 0.95rem;
+        }
+
+            .store-search__input:focus {
+                box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+                background: var(--white);
+            }
+
+        .store-search__voice,
+        .store-search__button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0.5rem;
+        }
+
+        .store-search__voice {
+            right: 40px;
+        }
+
+        .store-search__button {
+            right: 15px;
+        }
+
+            .store-search__voice:hover,
+            .store-search__button:hover {
+                color: var(--primary-dark);
+                transform: translateY(-50%) scale(1.1);
+            }
+
+        /* User Actions - Updated */
+        .store-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        /* Updated User Logged In Style */
+        .store-actions__user {
+            background: var(--menu-gradient);
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 2px 10px rgba(52, 152, 219, 0.2);
+        }
+
+            .store-actions__user span {
+                color: var(--white);
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                font-size: 0.9rem;
+            }
+
+            .store-actions__user .store-nav__link {
+                background: rgba(255, 255, 255, 0.2);
+                padding: 0.5rem;
+                border-radius: 50%;
+                color: var(--white);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 35px;
+                height: 35px;
+            }
+
+            .store-actions__user:hover {
+                transform: translateY(-3px);
+                background: var(--primary-light);
+                box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            }
+
+            .store-actions__user .store-nav__link:hover {
+                background: var(--white);
+                color: var(--primary-color);
+                transform: rotate(360deg);
+            }
+
+        /* Login Button */
+        .store-actions__login {
+            background: var(--menu-gradient);
+            color: var(--white);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: 0.1rem 0.4rem; /* Giảm padding để giảm kích thước tổng thể */
+            border-radius: 20px; /* Giảm border-radius để bo góc ít hơn */
+            border: var(--primary-color); /* Giảm độ dày viền từ 2px xuống 1px */
+            font-size: 0.9rem; /* Giảm kích thước chữ */
+            letter-spacing: 0.3px; /* Giảm khoảng cách giữa các chữ */
+        }
+
+            .store-actions__login i {
+                transition: all 0.4s ease;
+            }
+
+            .store-actions__login:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+                background: var(--white);
+                color: var(--primary-color);
+                border-color: var(--primary-color); /* Giữ nguyên border màu xanh khi hover */
+                text-decoration: none;
+            }
+
+                .store-actions__login:hover i {
+                    transform: rotate(360deg);
+                }
+
+        /* Cart Button */
+        .store-actions__cart {
+            position: relative;
+            border-radius: 50%;
+            background: var(--menu-gradient);
+            color: var(--white);
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+            .store-actions__cart .navbar__shoppingCart {
+                color: var(--white);
+                text-decoration: none;
+                padding: 0.8rem;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+            }
+
+            .store-actions__cart img {
+                width: 24px;
+                height: 24px;
+            }
+
+            .store-actions__cart span {
+                position: absolute;
+                top: -8px;
+                right: -8px;
+                background: var(--accent-color);
+                color: var(--white);
+                border-radius: 50%;
+                min-width: 20px;
+                height: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.75rem;
+                font-weight: bold;
+                padding: 2px;
+                border: 2px solid var(--white);
+            }
+
+            .store-actions__cart:hover {
+                transform: translateY(-3px) rotate(5deg);
+                box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            }
+
+                .store-actions__cart:hover span {
+                    animation: pulse-badge 0.3s ease;
+                }
+
+        @@keyframes pulse-badge {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .cart-bump {
+            animation: cartBump 0.3s ease;
+        }
+
+        /* Footer */
+        .store-footer {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 50%, var(--primary-light) 100%);
+            padding: 3rem 0 0;
+            position: relative;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+            .store-footer::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--primary-color));
+                animation: gradient-slide 3s linear infinite;
+            }
+
+        .store-footer__content {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            padding: 0 2rem;
+            max-height: 500px;
+        }
+
+        .store-footer__section {
+            position: relative;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+            .store-footer__section:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            }
+
+        .store-footer__title {
+            color: var(--white);
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            position: relative;
+            padding-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+            .store-footer__title::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                width: 50px;
+                height: 4px;
+                background: var(--white);
+                border-radius: 2px;
+            }
+
+        .store-footer__social {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .store-footer__social-link {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border-radius: 50%;
+            transition: all 0.4s ease;
+            font-size: 1.2rem;
+            text-decoration: none;
+        }
+
+            .store-footer__social-link:hover {
+                transform: translateY(-5px) rotate(360deg);
+                background: var(--white);
+                color: var(--primary-color);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                text-decoration: none;
+            }
+
+        .store-footer p {
+            margin-bottom: 0.5rem;
+            opacity: 0.9;
+            color: var(--white);
+        }
+
+        .store-footer i {
+            margin-right: 0.5rem;
+        }
+
+        .store-footer__bottom {
+            background: var(--primary-dark);
+            color: var(--white);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .store-footer__bottom::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 2px;
+                background: linear-gradient(90deg, transparent, var(--white), transparent);
+                animation: slide 2s linear infinite;
+            }
+
+        /* Animations */
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @@keyframes pulse-badge {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @@keyframes gradient-slide {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @@keyframes slide {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 992px) {
+            .store-nav {
+                flex-wrap: wrap;
+            }
+
+            .store-nav__brand {
+                flex: 1;
+            }
+
+            .store-nav__menu {
+                order: 3;
+                width: 100%;
+                margin-top: 1rem;
+                justify-content: center;
+            }
+
+            .store-search {
+                order: 2;
+                flex: 0 1 300px;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .store-nav {
+                padding: 0.5rem;
+            }
+
+            .store-nav__menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--white);
+                padding: 1rem;
+                flex-direction: column;
+                box-shadow: var(--shadow);
+            }
+
+                .store-nav__menu.active {
+                    display: flex;
+                }
+
+                .store-nav__menu li {
+                    width: 100%;
+                }
+
+            .store-nav__link {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .store-actions__user span {
+                display: none;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .store-search {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .store-actions {
+                gap: 0.5rem;
+            }
+        }
+
+        /* Additional Mobile Menu Styles */
+        .store-nav__toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+            .store-nav__toggle.active i {
+                transform: rotate(90deg);
+            }
+
+        @@media (max-width: 968px) {
+            .store-nav__toggle {
+                display: block;
+            }
+
+            .store-nav__menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--white);
+                padding: 1rem;
+                box-shadow: var(--shadow);
+                z-index: 1000;
+            }
+
+                .store-nav__menu.active {
+                    display: block;
+                }
+
+                .store-nav__menu li {
+                    white-space: nowrap;
+                    margin: 0.5rem 0;
+                }
+
+            .store-nav__link {
+                display: block;
+                padding: 0.8rem 1.2rem;
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Search Suggestions Styles */
+        .store-search__suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border-radius: 0 0 10px 10px;
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 1000;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .store-search__suggestion {
+            padding: 0.8rem 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .store-search__suggestion:hover {
+                background: var(--secondary-color);
+                color: var(--primary-color);
+            }
+
+        /* Voice Search Animation */
+        .recording {
+            animation: pulse 1.5s infinite;
+            color: var(--accent-color) !important;
+        }
+
+        /* Back to Top Button */
+        .store-scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--menu-gradient);
+            color: var(--white);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 1000;
+        }
+
+            .store-scroll-top.visible {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .store-scroll-top:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            }
+
+        /* Additional Animations */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Cart Hover Effect */
+        .store-actions__cart a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Focus States for Accessibility */
+        .store-nav__link:focus,
+        .store-actions__login:focus,
+        .store-search__input:focus,
+        .store-search__button:focus,
+        .store-search__voice:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 5px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--primary-dark);
+            }
+    </style>

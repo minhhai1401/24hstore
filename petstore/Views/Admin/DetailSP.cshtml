@@ -1,0 +1,373 @@
+﻿@model _24hstore.Models.SanPham
+
+@{
+    ViewBag.Title = "Chi tiết sản phẩm";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<div class="container">
+    <div class="dashboard-header">
+        <h1 class="page-title">
+            <i class="fas fa-box-open"></i>
+            Chi tiết sản phẩm
+        </h1>
+        <div class="stats">
+            <div class="statt-item">
+                <div>Số lượng tồn</div>
+                <div class="stat-value">@Model.soluongton</div>
+            </div>
+            <div class="statt-item">
+                <div>Đánh giá trung bình</div>
+                <div class="stat-value">
+                    @if (@ViewBag.SLuotRate != null)
+                    {
+                        <span>@String.Format("{0:0.00}", @ViewBag.SLuotRate) <i class="fas fa-star text-yellow"></i></span>
+                    }
+                    else
+                    {
+                        <span>0 <i class="fas fa-star text-yellow"></i></span>
+                    }
+                </div>
+            </div>
+            <div class="statt-item">
+                <div>Tổng doanh thu</div>
+                <div class="stat-value">@String.Format("{0:N0}", @ViewBag.TKTungSP) vnđ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-detail-container">
+        <div class="product-main-info">
+            <div class="product-image">
+                <img src="@Model.hinh" alt="@Model.tensp" onerror="this.src='/Hinh/default-product.png';" />
+            </div>
+            <div class="product-info">
+                <h2>@Model.tensp</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label"><i class="fas fa-tag"></i> Mã sản phẩm:</span>
+                        <span class="value">@Model.masp</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label"><i class="fas fa-folder"></i> Danh mục:</span>
+                        <span class="value">@Model.idDanhmuc</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label"><i class="fas fa-money-bill"></i> Giá bán:</span>
+                        <span class="value price">@String.Format("{0:N0}", Model.giaban) vnđ</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label"><i class="fas fa-calendar"></i> Ngày cập nhật:</span>
+                        <span class="value">Ngày @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-stats-container">
+            <h3><i class="fas fa-chart-line"></i> Thống kê chi tiết</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Số lượng bán được</div>
+                        <div class="stat-number">
+                            @if (ViewBag.TKTungSPSL != null)
+                            {
+                                @String.Format("{0:N0}", ViewBag.TKTungSPSL)
+                            }
+                            else
+                            {
+                                <span>0</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Đánh giá 5 sao</div>
+                        <div class="stat-number">
+                            @if (ViewBag.CountRate != null)
+                            {
+                                @ViewBag.CountRate
+                            }
+                            else
+                            {
+                                <span>5</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-warehouse"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Tồn kho</div>
+                        <div class="stat-number">@Model.soluongton</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Doanh thu</div>
+                        <div class="stat-number">@String.Format("{0:N0}", @ViewBag.TKTungSP) vnđ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-description">
+            <h3><i class="fas fa-align-left"></i> Mô tả sản phẩm</h3>
+            <div class="description-content">
+                @Html.Raw(Model.mota)
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="@Url.Action("Edit", new { id = Model.masp })" class="btn edit-btn">
+                <i class="fas fa-edit"></i> Sửa sản phẩm
+            </a>
+            <a href="@Url.Action("QLSanPham")" class="btn back-btn">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 188, 212, 0.25);
+        color: white;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .statt-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-top: 0.5rem;
+    }
+
+    .product-detail-container {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-main-info {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 300px;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-info h2 {
+        font-size: 1.8rem;
+        color: #1e293b;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-grid {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .label {
+        color: #64748b;
+        min-width: 150px;
+    }
+
+    .value {
+        color: #1e293b;
+        font-weight: 500;
+    }
+
+    .price {
+        color: #0097a7;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .product-stats-container {
+        margin: 2rem 0;
+    }
+
+    .product-stats-container h3 {
+        color: #1e293b;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .stat-card {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        background: #e0f7fa;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0097a7;
+        font-size: 1.5rem;
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-label {
+        color: #64748b;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #1e293b;
+    }
+
+    .product-description {
+        margin-top: 2rem;
+        padding: 2rem;
+        background: #f8fafc;
+        border-radius: 0.5rem;
+    }
+
+    .product-description h3 {
+        color: #1e293b;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .description-content {
+        color: #475569;
+        line-height: 1.6;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .edit-btn {
+        background: #00bcd4;
+        color: white;
+    }
+
+    .edit-btn:hover {
+        background: #0097a7;
+    }
+
+    .back-btn {
+        background: #64748b;
+        color: white;
+    }
+
+    .back-btn:hover {
+        background: #475569;
+    }
+
+    .text-yellow {
+        color: #fbbf24;
+    }
+
+    @@media (max-width: 768px) {
+        .product-main-info {
+            grid-template-columns: 1fr;
+        }
+
+        .product-image {
+            height: 200px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

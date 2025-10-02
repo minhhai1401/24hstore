@@ -1,0 +1,272 @@
+﻿@model _24hstore.Models.KhachHang
+@{
+    ViewBag.Title = "Xóa Quyền";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<div class="dashboard-header">
+    <h1 class="page-title">
+        <i class="fas fa-user-shield"></i>
+        Xóa Quyền Người Dùng
+    </h1>
+</div>
+
+<div class="confirmation-container">
+    <div class="confirmation-card">
+        <div class="warning-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2 class="confirmation-title">Xác nhận xóa quyền</h2>
+        <p class="confirmation-message">Bạn có chắc chắn muốn xóa quyền của người dùng này? Hành động này không thể hoàn tác.</p>
+
+        <div class="user-details">
+            <div class="detail-row">
+                <div class="detail-label"><i class="fas fa-user"></i> Họ tên:</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.hoten)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label"><i class="fas fa-envelope"></i> Email:</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.email)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label"><i class="fas fa-map-marker-alt"></i> Địa chỉ:</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.diachi)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label"><i class="fas fa-phone"></i> Số điện thoại:</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.dienthoai)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label"><i class="fas fa-birthday-cake"></i> Ngày sinh:</div>
+                <div class="detail-value">@Convert.ToDateTime(Model.ngaysinh).ToString("dd/MM/yyyy")</div>
+            </div>
+            @if (ViewBag.RoleName != null)
+            {
+                <div class="detail-row">
+                    <div class="detail-label"><i class="fas fa-shield-alt"></i> Quyền hiện tại:</div>
+                    <div class="detail-value">
+                        <span class="role-badge @ViewBag.RoleName.ToLower()">
+                            <i class="fas fa-user-shield"></i> @ViewBag.RoleName
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <div class="confirmation-actions">
+                <button type="submit" class="action-button delete-button">
+                    <i class="fas fa-trash-alt"></i> Xác nhận xóa
+                </button>
+                <a href="@Url.Action("ChiaQuyen")" class="action-button cancel-button">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(255, 126, 95, 0.3);
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem 2rem;
+    }
+
+    .confirmation-container {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 1rem;
+    }
+
+    .confirmation-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 700px;
+        animation: fadeIn 0.5s ease;
+        position: relative;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .warning-icon {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .warning-icon i {
+        font-size: 4rem;
+        color: #dc2626;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(0.95);
+            opacity: 0.9;
+        }
+        70% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(0.95);
+            opacity: 0.9;
+        }
+    }
+
+    .confirmation-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 1rem;
+        color: #dc2626;
+    }
+
+    .confirmation-message {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #4b5563;
+        font-size: 1.1rem;
+    }
+
+    .user-details {
+        background: #fff5f5;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        margin-bottom: 2rem;
+        border: 1px solid #fecaca;
+    }
+
+    .detail-row {
+        display: flex;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(220, 38, 38, 0.1);
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        flex: 0 0 30%;
+        font-weight: 600;
+        color: #4b5563;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .detail-value {
+        flex: 0 0 70%;
+        color: #1f2937;
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.5rem;
+        font-weight: 500;
+    }
+
+    .role-badge.admin {
+        background: #fecaca;
+        color: #dc2626;
+    }
+
+    .role-badge.staff {
+        background: #fed7aa;
+        color: #ea580c;
+    }
+
+    .confirmation-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .delete-button {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .delete-button:hover {
+        background: #fecaca;
+    }
+
+    .cancel-button {
+        background: #e5e7eb;
+        color: #4b5563;
+        text-decoration: none;
+    }
+
+    .cancel-button:hover {
+        background: #d1d5db;
+        color: #1f2937;
+    }
+
+    @@media (max-width: 768px) {
+        .detail-row {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-label, .detail-value {
+            flex: 0 0 100%;
+        }
+
+        .confirmation-actions {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .action-button {
+            width: 100%;
+        }
+    }
+</style>

@@ -1,0 +1,396 @@
+﻿@model IEnumerable<_24hstore.Models.DonHang>
+
+@{
+    ViewBag.Title = "DoanhThuNam";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+@if (Session["Staff"] != null)
+{
+    <div class="p-3 text-danger">Bạn không có quyền truy cập trang web này!!!</div>
+}
+else
+{
+    <div class="container ViewPrint">
+        <div class="dashboard-header">
+            <h1 class="page-title">
+                <i class="fas fa-calendar-year"></i>
+                Doanh Thu Năm @ViewBag.Nam
+            </h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-label">Tổng sản phẩm bán được</div>
+                        <div class="stat-value">@ViewBag.DoanhThuNamCount</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-label">Tổng doanh thu</div>
+                        <div class="stat-value">@String.Format("{0:N0}", @ViewBag.DoanhThuNam) VNĐ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-hashtag"></i> Mã KH</th>
+                        <th><i class="fas fa-money-bill"></i> Thanh toán</th>
+                        <th><i class="fas fa-info-circle"></i> Trạng thái</th>
+                        <th><i class="fas fa-calendar"></i> Ngày đặt</th>
+                        <th><i class="fas fa-calendar-check"></i> Ngày giao</th>
+                        <th><i class="fas fa-cogs"></i> Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in ViewBag.ListCountDTN)
+                    {
+                        <tr class="order-row">
+                            <td>@item.donhang.makh</td>
+                            <td>@item.donhang.thanhtoan</td>
+                            <td>
+                                <span class="status-badge completed">
+                                    <i class="fas fa-check-circle"></i>
+                                    <text>@item.donhang.giaohang</text>
+                                </span>
+                            </td>
+                            <td>@item.donhang.ngaydat</td>
+                            <td>@item.donhang.ngaygiao</td>
+                            <td class="actions">
+                                <a href="@Url.Action("DetailsCTDH", "QLDonHang", new { id = @item.donhang.madon })" class="action-button view-button">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="@Url.Action("Edit", "QLDonHang", new { id = @item.donhang.madon })" class="action-button edit-button">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="action-button delete-button" onclick="confirmDelete(@item.donhang.madon)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="action-panel">
+            <button class="action-button print-button" id="Print">
+                <i class="fas fa-print"></i> In báo cáo
+            </button>
+            @Html.ActionLink("Quay lại", "DoanhThu", null, new { @class = "action-button back-button" })
+        </div>
+
+        @*<div id="deleteModal" class="modal">
+            <div class="modal-content">
+                <h3>Xác nhận xóa</h3>
+                <p>Bạn có chắc chắn muốn xóa đơn hàng này?</p>
+                <div class="modal-buttons">
+                    <button onclick="deleteDonHang()" class="action-button delete-button">Xóa</button>
+                    <button onclick="closeModal()" class="action-button back-button">Hủy</button>
+                </div>
+            </div>
+        </div>*@
+    </div>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Dashboard header with new color scheme */
+        .dashboard-header {
+            background: linear-gradient(135deg, #2C3E50 0%, #3498DB 100%);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(44, 62, 80, 0.3);
+            color: #fff;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #ECF0F1;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-item {
+            background: rgba(236, 240, 241, 0.1);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+            .stat-item:hover {
+                transform: translateY(-5px);
+                background: rgba(236, 240, 241, 0.15);
+            }
+
+        .stat-icon {
+            width: 3rem;
+            height: 3rem;
+            background: rgba(236, 240, 241, 0.2);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-info {
+            color: #ECF0F1;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        /* Table styles */
+        .order-table {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th {
+            background: #2C3E50;
+            color: #ECF0F1;
+            font-weight: 600;
+            padding: 1rem;
+            text-align: left;
+            transition: background-color 0.3s ease;
+        }
+
+            th:hover {
+                background: #34495E;
+            }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #E5E7EB;
+            color: #2C3E50;
+        }
+
+        .order-row:hover {
+            background: #F8FAFC;
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            background: #3498DB;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Action buttons */
+        .action-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            margin-right: 0.5rem;
+        }
+
+        .view-button {
+            background: #3498DB;
+            color: white;
+        }
+
+            .view-button:hover {
+                background: #2980B9;
+            }
+
+        .edit-button {
+            background: #2ECC71;
+            color: white;
+        }
+
+            .edit-button:hover {
+                background: #27AE60;
+            }
+
+        .delete-button {
+            background: #E74C3C;
+            color: white;
+        }
+
+            .delete-button:hover {
+                background: #C0392B;
+            }
+
+        .print-button {
+            background: #9B59B6;
+            color: white;
+        }
+
+            .print-button:hover {
+                background: #8E44AD;
+            }
+
+        .back-button {
+            background: #34495E;
+            color: white;
+        }
+
+            .back-button:hover {
+                background: #2C3E50;
+            }
+
+        .action-panel {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Responsive design */
+        @@media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .action-panel {
+                flex-direction: column;
+            }
+
+            .action-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+
+    <script>
+        let donHangId = null;
+
+function confirmDelete(id) {
+    donHangId = id;
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function deleteDonHang() {
+    if (donHangId) {
+        window.location.href = '@Url.Action("Delete", "QLDonHang")/' + donHangId;
+    }
+    closeModal();
+}
+
+window.onclick = function(event) {
+    let modal = document.getElementById('deleteModal');
+    if (event.target == modal) {
+        closeModal();
+    }
+        }
+
+        jQuery(document).ready(function ($) {
+            $('#Print').on("click", function () {
+                $('.ViewPrint').printThis({
+                    debug: false,               // show the iframe for debugging
+                    importCSS: true,            // import parent page css
+                    importStyle: false,         // import style tags
+                    printContainer: true,       // print outer container/$.selector
+                    loadCSS: "",                // path to additional css file - use an array [] for multiple
+                    pageTitle: "",              // add title to print page
+                    removeInline: false,        // remove inline styles from print elements
+                    removeInlineSelector: "*",  // custom selectors to filter inline styles. removeInline must be true
+                    printDelay: 333,            // variable print delay
+                    header: null,               // prefix to html
+                    footer: null,               // postfix to html
+                    base: false,                // preserve the BASE tag or accept a string for the URL
+                    formValues: true,           // preserve input/form values
+                    canvas: false,              // copy canvas content
+                    doctypeString: '...',       // enter a different doctype for older markup
+                    removeScripts: false,       // remove script tags from print content
+                    copyTagClasses: false,      // copy classes from the html & body tag
+                    beforePrintEvent: null,     // function for printEvent in iframe
+                    beforePrint: null,          // function called before iframe is filled
+                    afterPrint: null            // function called before iframe is removed
+                });
+            });
+        });
+    </script>
+}

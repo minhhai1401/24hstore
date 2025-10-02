@@ -1,0 +1,731 @@
+﻿@model IEnumerable<_24hstore.Models.DonHang>
+@{
+    ViewBag.Title = "Lịch sử đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --primary: #4361ee;
+        --secondary: #3f37c9;
+        --success: #4cc9f0;
+        --info: #4895ef;
+        --warning: #f72585;
+        --danger: #e63946;
+        --light: #f8f9fa;
+        --dark: #212529;
+    }
+
+    .order-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: var(--light);
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .order-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        background: linear-gradient(45deg, var(--primary), var(--info));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        position: relative;
+    }
+
+        .order-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 5px;
+            background: linear-gradient(45deg, var(--primary), var(--info));
+            border-radius: 10px;
+        }
+
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--primary), var(--info));
+            opacity: 0.1;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            opacity: 0.15;
+        }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: scale(1.1);
+        color: var(--info);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 1rem;
+    }
+    /* Table Container */
+.order-table-container {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    overflow: visible; /* Changed from hidden to visible */
+    margin: 20px 0;
+}
+
+/* Table Base */
+.order-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 15px; /* Adds vertical spacing between rows */
+}
+
+/* Table Header */
+.order-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: white;
+}
+
+.order-table thead tr {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.2fr 1fr 1fr 1fr;
+    gap: 15px;
+    padding: 0 15px;
+}
+
+.order-table th {
+    background: var(--primary);
+    color: white;
+    padding: 15px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.order-table th i {
+    font-size: 1rem;
+}
+
+.order-table th:hover {
+    background: var(--info);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(67, 97, 238, 0.2);
+}
+
+/* Table Body */
+.order-table tbody {
+    display: block;
+    margin-top: 5px;
+}
+
+.order-table tbody tr {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.2fr 1fr 1fr 1fr;
+    gap: 15px;
+    padding: 12px 15px;
+    align-items: center;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    position: relative;
+}
+
+/* Row Hover Effects */
+.order-table tbody tr:hover {
+    transform: translateY(-3px) scale(1.005);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    border-color: rgba(67, 97, 238, 0.1);
+    z-index: 1;
+}
+
+.order-table tbody tr::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: linear-gradient(45deg, var(--primary), var(--info));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.order-table tbody tr:hover::before {
+    opacity: 0.02;
+}
+
+/* Responsive Design */
+@@media (max-width: 1200px) {
+    .order-table thead tr,
+    .order-table tbody tr {
+        grid-template-columns: 1fr 1fr 1.5fr;
+        gap: 10px;
+    }
+
+    .order-table th:nth-child(n+4),
+    .order-table td:nth-child(n+4) {
+        display: none;
+    }
+
+    .action-cell {
+        grid-column: span 3;
+        justify-content: flex-start;
+    }
+}
+
+@@media (max-width: 768px) {
+    .order-table thead tr,
+    .order-table tbody tr {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .order-table th:not(:first-child),
+    .order-table td:not(:first-child) {
+        display: none;
+    }
+
+    .action-cell {
+        grid-column: 1;
+        padding-top: 10px;
+    }
+
+    .order-table-container {
+        padding: 1rem;
+    }
+}
+
+/* Animation for new rows */
+@@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.order-table tbody tr {
+    animation: fadeInUp 0.3s ease-out forwards;
+    animation-delay: calc(var(--row-index, 0) * 0.05s);
+}
+    .customer-id {
+        font-weight: 600;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8f9fa;
+        padding: 0.5rem 1rem;
+    }
+
+        .customer-id i {
+            font-size: 1.2rem;
+            color: var(--info);
+        }
+
+    .payment-method {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        background: #e3f2fd;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        color: #1976d2;
+    }
+    .date-display {
+        font-size: 0.9rem;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .action-cell {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+    }
+    .btn-action {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view {
+        background: #e3f2fd;
+        color: #1976d2;
+        border: 1px solid #bbdefb;
+    }
+
+        .btn-view:hover {
+            background: #1976d2;
+            color: white;
+        }
+
+    .btn-delete {
+        background: #ffebee;
+        color: #c62828;
+        border: 1px solid #ffcdd2;
+    }
+
+        .btn-delete:hover {
+            background: #c62828;
+            color: white;
+        }
+        .date-display i {
+            color: #4361ee;
+        }
+
+        .payment-method i {
+            color: var(--success);
+            font-size: 1.2rem;
+        }
+
+    .order-status {
+        padding: 0.6rem 1.2rem;
+        border-radius: 10px;
+        font-weight: 500;
+        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 140px;
+        justify-content:center;
+        transition: all 0.3s ease;
+    }
+
+        .order-status i {
+            font-size: 1.1rem;
+        }
+
+    .status-waiting {
+        background: #e3f2fd;
+        color: #1976d2;
+        border: 1px solid #bbdefb;
+    }
+
+    .status-processing {
+        background: #fff3e0;
+        color: #f57c00;
+        border: 1px solid #ffe0b2;
+    }
+
+    .status-shipping {
+        background: #e8f5e9;
+        color: #388e3c;
+        border: 1px solid #c8e6c9;
+    }
+
+    .status-completed {
+        background: #e0f2f1;
+        color: #00897b;
+        border: 1px solid #b2dfdb;
+    }
+
+    .status-cancelled {
+        background: #fce4ec;
+        color: #d81b60;
+        border: 1px solid #f8bbd0;
+    }
+
+    .date-cell {
+        color: #6c757d;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .date-cell i {
+            color: var(--info);
+            font-size: 1.1rem;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn {
+        padding: 0.7rem 1.2rem;
+        border-radius: 10px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+        .btn i {
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover i {
+            transform: scale(1.1);
+        }
+
+    .btn-details {
+        background: linear-gradient(45deg, var(--primary), var(--info));
+        color: white;
+    }
+
+        .btn-details:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+
+        .btn-details i {
+            color: #fff;
+        }
+
+    .btn-cancel {
+        background: linear-gradient(45deg, var(--warning), var(--danger));
+        color: white;
+    }
+
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(247, 37, 133, 0.3);
+            color: white;
+        }
+
+        .btn-cancel i {
+            color: #fff;
+        }
+
+    /* Animation for icons */
+    .action-buttons .btn:hover i {
+        animation: bounceIcon 0.5s ease infinite;
+    }
+
+    @@keyframes bounceIcon {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-3px);
+        }
+    }
+
+    .error-message {
+        background: linear-gradient(45deg, var(--warning), var(--danger));
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-top: 2rem;
+        text-align: center;
+        animation: slideIn 0.5s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 1200px) {
+        .stats-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .order-container {
+            margin: 1rem;
+            padding: 1rem;
+        }
+
+        .order-header {
+            font-size: 2rem;
+        }
+
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+
+        .order-table-container {
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="order-container">
+    <h1 class="order-header">Lịch sử đơn hàng</h1>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <i class="fas fa-shopping-cart stat-icon"></i>
+            <div class="stat-value">@Model.Count()</div>
+            <div class="stat-label">Tổng đơn hàng</div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-clock stat-icon"></i>
+            <div class="stat-value">@Model.Count(x => x.giaohang == "chờ xử lý")</div>
+            <div class="stat-label">Đơn chờ xử lý</div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-truck stat-icon"></i>
+            <div class="stat-value">@Model.Count(x => x.giaohang == "đang giao")</div>
+            <div class="stat-label">Đơn đang giao</div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-check-circle stat-icon"></i>
+            <div class="stat-value">@Model.Count(x => x.giaohang == "giao thành công")</div>
+            <div class="stat-label">Đơn thành công</div>
+        </div>
+    </div>
+
+    <div class="order-table-container">
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>
+                        <i class="fas fa-id-card"></i>
+                        <span>ID</span>
+                    </th>
+                    <th>
+                        <i class="fas fa-wallet"></i>
+                        <span>Thanh toán</span>
+                    </th>
+                    <th>
+                        <i class="fas fa-gears"></i>
+                        <span>Trạng thái</span>
+                    </th>
+                    <th>
+                        <i class="fas fa-calendar-day"></i>
+                        <span>Ngày đặt</span>
+                    </th>
+                    <th>
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Ngày giao</span>
+                    </th>
+                    <th>
+                        <i class="fas fa-tasks"></i>
+                        <span>Thao tác</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="customer-id">
+                                <i class="fas fa-user-circle"></i>
+                                @Html.DisplayFor(modelItem => item.makh)
+                            </div>
+                        </td>
+                        <td>
+                            <div class="payment-method">
+                                <i class="fas fa-money-bill-wave"></i>
+                                @Html.DisplayFor(modelItem => item.thanhtoan)
+                            </div>
+                        </td>
+                        <td>
+                            @{
+                                string statusClass = "";
+                                string statusIcon = "";
+                                switch (item.giaohang.ToLower())
+                                {
+                                    case "chờ xử lý":
+                                        statusClass = "status-waiting";
+                                        statusIcon = "fa-hourglass-start";
+                                        break;
+                                    case "đang xử lý":
+                                        statusClass = "status-processing";
+                                        statusIcon = "fa-cogs";
+                                        break;
+                                    case "đang giao":
+                                        statusClass = "status-shipping";
+                                        statusIcon = "fa-shipping-fast";
+                                        break;
+                                    case "giao thành công":
+                                        statusClass = "status-completed";
+                                        statusIcon = "fa-check-circle";
+                                        break;
+                                    case "hủy":
+                                        statusClass = "status-cancelled";
+                                        statusIcon = "fa-times-circle";
+                                        break;
+                                }
+                            }
+                            <div class="order-status @statusClass">
+                                <i class="fas @statusIcon"></i>
+                                @item.giaohang
+                            </div>
+                        </td>
+                        <td>
+                            <div class="date-display">
+                                <i class="far fa-calendar-alt"></i>
+                                @Convert.ToDateTime(item.ngaydat).ToString("dd/MM/yyyy")
+                            </div>
+                        </td>
+                        <td>
+                            <div class="date-display">
+                                <i class="far fa-calendar-check"></i>
+                                @Convert.ToDateTime(item.ngaygiao).ToString("dd/MM/yyyy")
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-cell">
+                                <a href="@Url.Action("DetailsCTDH2", new { id = item.madon })" class="btn-action btn-view" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                @if (item.giaohang == "chờ xử lý")
+                                {
+                                    <a href="@Url.Action("HuyDon", new { id = item.madon })" class="btn-action btn-delete" title="Hủy đơn">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (TempData["thongbao"] != null)
+    {
+        <div class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            @Html.Raw(TempData["thongbao"])
+        </div>
+    }
+</div>
+
+<!-- Font Awesome CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<!-- Optional: Add smooth scroll behavior -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add smooth hover effect for table rows
+        const tableRows = document.querySelectorAll('.order-table tr:not(:first-child)');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.transition = 'all 0.3s ease';
+                this.style.transform = 'scale(1.01)';
+            });
+            row.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+        // Add pulse animation to status icons
+        const statusIcons = document.querySelectorAll('.order-status i');
+        statusIcons.forEach(icon => {
+            icon.addEventListener('mouseenter', function() {
+                this.style.animation = 'pulse 1s infinite';
+            });
+            icon.addEventListener('mouseleave', function() {
+                this.style.animation = 'none';
+            });
+        });
+    });
+
+    // Pulse animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>

@@ -1,0 +1,482 @@
+﻿@model IEnumerable<_24hstore.Models.ChiTietDonHang>
+
+@{
+    ViewBag.Title = "DetailsCTDH";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+
+<div class="order-details-container">
+    <!-- Header Section -->
+    <div class="order-header">
+        <div class="header-content">
+            <div class="order-title">
+                <i class="fas fa-file-invoice"></i>
+                <h1>Chi tiết đơn hàng</h1>
+            </div>
+            <div class="print-button">
+                <button id="Print" class="btn btn-primary">
+                    <i class="fas fa-print"></i>
+                    <span>In hóa đơn</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-content ViewPrint">
+        <!-- Customer Information Section -->
+        <div class="detail-section customer-section">
+            <div class="section-header">
+                <i class="fas fa-user-circle"></i>
+                <h2>Thông tin khách hàng</h2>
+            </div>
+            <div class="customer-info">
+                @foreach (var m in ViewBag.ViewChiTietDH)
+                {
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="info-content">
+                                <label>Họ tên</label>
+                                <p>@m.khachhang.hoten</p>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="info-content">
+                                <label>Email</label>
+                                <p>@m.khachhang.email</p>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="info-content">
+                                <label>Địa chỉ</label>
+                                <p>@m.khachhang.diachi</p>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="info-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="info-content">
+                                <label>Số điện thoại</label>
+                                <p>@m.khachhang.dienthoai</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div class="detail-section products-section">
+            <div class="section-header">
+                <i class="fas fa-box-open"></i>
+                <h2>Chi tiết sản phẩm</h2>
+            </div>
+            <div class="products-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Sản phẩm</th>
+                            <th>Hình ảnh</th>
+                            <th>Giá gốc</th>
+                            <th>Giảm giá</th>
+                            <th>Giá KM</th>
+                            <th>Số lượng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in ViewBag.ViewSP)
+                        {
+                            <tr>
+                                <td>@item.ctdh.madon</td>
+                                <td>@item.sanpham.tensp</td>
+                                <td>
+                                    <div class="product-image">
+                                        <img src="@item.sanpham.hinh" alt="@item.sanpham.tensp">
+                                    </div>
+                                </td>
+                                <td>@string.Format("{0:N0}", item.sanpham.giaban) vnđ</td>
+                                <td>
+                                    <span class="discount-badge">-@item.sanpham.giamgia%</span>
+                                </td>
+                                <td>@String.Format("{0:N0}", item.sanpham.giakhuyenmai) vnđ</td>
+                                <td>@item.ctdh.soluong</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Order Summary Section -->
+        <div class="detail-section summary-section">
+            <div class="section-header">
+                <i class="fas fa-calculator"></i>
+                <h2>Tổng kết đơn hàng</h2>
+            </div>
+            <div class="order-summary">
+                @foreach (var item in Model.Take(1))
+                {
+                    <div class="summary-card">
+                        <div class="summary-item">
+                            <span class="label">Tổng số lượng:</span>
+                            <span class="value">@item.tongsoluong sản phẩm</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span class="label">Tổng tiền:</span>
+                            <span class="value">@String.Format("{0:N0}", item.tonggia) vnđ</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        @foreach (var m in ViewBag.ViewChiTietDH)
+        {
+            if (m.donhang.giaohang == "chờ xử lý" || m.donhang.giaohang == "đang xử lý" || m.donhang.giaohang == "đang giao")
+            {
+                <text>
+                    <a href="@Url.Action("Edit", "QLDonHang", new { id = m.donhang.madon })" class="btn btn-update">
+                        <i class="fas fa-edit"></i>
+                        <span>Sửa trạng thái</span>
+                    </a>
+                </text>
+            }
+        }
+        <a href="@Url.Action("Index")" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            <span>Quay lại</span>
+        </a>
+    </div>
+<style>
+    :root {
+        --primary-grey: #64748b;
+        --light-grey: #f8fafc;
+        --medium-grey: #e2e8f0;
+        --dark-grey: #475569;
+        --accent-grey: #94a3b8;
+        --hover-grey: #cbd5e1;
+        --text-grey: #334155;
+    }
+
+    .order-details-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        background: var(--light-grey);
+    }
+
+    .order-header {
+        background: linear-gradient(135deg, var(--primary-grey) 0%, var(--dark-grey) 100%);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(100, 116, 139, 0.3);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .order-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: white;
+    }
+
+        .order-title h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .order-title i {
+            font-size: 2rem;
+        }
+
+    .detail-section {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        color: var(--dark-grey);
+        border-bottom: 2px solid var(--medium-grey);
+        padding-bottom: 1rem;
+    }
+
+        .section-header i {
+            font-size: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-card {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: var(--light-grey);
+        border-radius: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            background: var(--hover-grey);
+        }
+
+    .info-icon {
+        width: 3rem;
+        height: 3rem;
+        background: var(--primary-grey);
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .info-content label {
+        font-size: 0.875rem;
+        color: var(--accent-grey);
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+    .info-content p {
+        margin: 0;
+        color: var(--text-grey);
+        font-weight: 500;
+    }
+
+    .products-table {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    th {
+        background: var(--medium-grey);
+        color: var(--dark-grey);
+        font-weight: 600;
+        padding: 1rem;
+        text-align: left;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--medium-grey);
+        color: var(--text-grey);
+    }
+
+    .product-image {
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+        .product-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+    .discount-badge {
+        background: var(--primary-grey);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .summary-card {
+        background: var(--light-grey);
+        border-radius: 1rem;
+        padding: 2rem;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--medium-grey);
+    }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item.total {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark-grey);
+        }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-grey);
+        color: white;
+    }
+
+        .btn-primary:hover {
+            background: var(--dark-grey);
+        }
+
+    .btn-secondary {
+        background: var(--medium-grey);
+        color: var(--dark-grey);
+    }
+
+        .btn-secondary:hover {
+            background: var(--hover-grey);
+        }
+
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    @@media (max-width: 768px) {
+        .order-details-container {
+            padding: 1rem;
+        }
+
+        .header-content {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    .btn-update {
+        background: #3b82f6; /* Blue color for update button */
+        color: white;
+    }
+
+    .btn-update:hover {
+        background: #2563eb;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    @@media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script type="text/javascript" src="~/Content/admin/js/printThis.js"></script>
+
+
+<script>
+    jQuery(document).ready(function ($) {
+        $('#Print').on("click", function () {
+            $('.ViewPrint').printThis({
+                debug: false,               // show the iframe for debugging
+                importCSS: true,            // import parent page css
+                importStyle: false,         // import style tags
+                printContainer: true,       // print outer container/$.selector
+                loadCSS: "",                // path to additional css file - use an array [] for multiple
+                pageTitle: "",              // add title to print page
+                removeInline: false,        // remove inline styles from print elements
+                removeInlineSelector: "*",  // custom selectors to filter inline styles. removeInline must be true
+                printDelay: 333,            // variable print delay
+                header: null,               // prefix to html
+                footer: null,               // postfix to html
+                base: false,                // preserve the BASE tag or accept a string for the URL
+                formValues: true,           // preserve input/form values
+                canvas: false,              // copy canvas content
+                doctypeString: '...',       // enter a different doctype for older markup
+                removeScripts: false,       // remove script tags from print content
+                copyTagClasses: false,      // copy classes from the html & body tag
+                beforePrintEvent: null,     // function for printEvent in iframe
+                beforePrint: null,          // function called before iframe is filled
+                afterPrint: null            // function called before iframe is removed
+            });
+        });
+    });
+</script>

@@ -1,0 +1,1328 @@
+﻿@{
+    ViewBag.Title = "test";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.4/jquery.rateyo.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.4/jquery.rateyo.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+    #rateYo {
+        width: unset !important;
+    }
+
+    .jq-ry-container > .jq-ry-group-wrapper > .jq-ry-group > svg {
+        width: 25px !important;
+    }
+</style>
+
+<!-- Hiển thị chi tiết sản phẩm -->
+<div class="main-container" style="padding-top: 30px;">
+    <a class="continue-shopping" href="@Url.Action("ListSanPham", "SanPham")"><i class="fa fa-arrow-circle-left"></i> Trở lại mua hàng</a>
+    @foreach (var m in ViewBag.Main)
+    {
+        <div class="item-details row">
+            <div class="item-details-gallery col-lg-4 col-md-4">
+                <div class="main-preview">
+                    <img src="@m.sanpham.hinh" alt="" id="zoom" style="visibility: visible;">
+                </div>
+                <div class="item-thumbnail d-flex mt-5">
+                    @foreach (var xm in ViewBag.thu)
+                    {
+                        <img src="@m.sanpham.hinh" onerror="this.onerror=null; this.src='https://i.pinimg.com/originals/ae/4c/9e/ae4c9ea2edf887f6ad1e4e63cfae05b0.jpg'" class="thumbnail-image" alt="">
+                        <img src="@xm.thuvienanh.img1" onerror="this.onerror=null; this.src='https://i.pinimg.com/originals/ae/4c/9e/ae4c9ea2edf887f6ad1e4e63cfae05b0.jpg'" class="thumbnail-image" alt="">
+                        <img src="@xm.thuvienanh.img2" onerror="this.onerror=null; this.src='https://i.pinimg.com/originals/ae/4c/9e/ae4c9ea2edf887f6ad1e4e63cfae05b0.jpg'" class="thumbnail-image" alt="">
+                        <img src="@xm.thuvienanh.img3" onerror="this.onerror=null; this.src='https://i.pinimg.com/originals/ae/4c/9e/ae4c9ea2edf887f6ad1e4e63cfae05b0.jpg'" class="thumbnail-image" alt="">
+
+                    }
+                </div>
+            </div>
+
+            <div class="item-details-info col-lg-8 col-md-8">
+                <h3 style="margin-top: unset; line-height: unset;">@m.sanpham.tensp</h3>
+                <div class="brief-description">
+                    @Html.Raw(@m.sanpham.mota)
+
+                </div><hr />
+
+                <div class="item-pricing">
+                    @if (@m.sanpham.giamgia == 0 || @m.sanpham.giamgia == null)
+                    {
+                        <div class="item-pricing-current" style="font-size: 40px; text-align: start;">
+                            <span class="Price">
+                                <bdi>
+                                    @String.Format("{0:N0}", @m.sanpham.giakhuyenmai)
+                                    <span class="currency-symbol">₫</span>
+                                </bdi>
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="item-pricing-original" style="font-size: 20px; text-align: start;">
+                            <span class="Price">
+                                <bdi>
+                                    @String.Format("{0:N0}", @m.sanpham.giaban)
+                                    <span class="currency-symbol">₫</span>
+                                </bdi>
+                            </span>
+                        </div>
+                        <div class="item-pricing-current" style="font-size: 40px; text-align: start;">
+                            <span class="Price">
+                                <bdi>
+                                    @String.Format("{0:N0}", @m.sanpham.giakhuyenmai)
+                                    <span class="currency-symbol">₫</span>
+                                </bdi>
+                            </span>
+                        </div>
+                    }
+
+                </div>
+
+                <form action="" method="POST">
+                    <div class="quantity-selector">
+                        <span>Số lượng</span>
+                        <div class="quantity-input">
+                            <input type="number" value="1" min="1" max="10" name="quantity">
+                            <input type="hidden" name="id" value="<?php echo $valueID['id_sanpham']; ?>">
+                        </div>
+                    </div>
+
+                    <div class="quantity-selector">
+                        <span>
+                            Số lượng tồn
+                            <span class="quantity-input">
+                                @m.sanpham.soluongton
+                            </span>
+                        </span>
+
+                    </div>
+
+                    @if (m.sanpham.soluongton != 0)
+                    {
+                        <div class="item-actions">
+                            <a href="@Url.Action("ThemGioHang", "GioHang", new { @id = @m.sanpham.masp, @strURL = Request.Url.ToString() })" class="item-actions-cart" name="add-to-cart">
+                                Thêm vào giỏ hàng
+                            </a>
+                            <h4 class="text-danger">@Html.Raw(TempData["themthanhcong"])</h4>
+                            <h4 class="text-danger">@Html.Raw(TempData["msg"])</h4>
+                            <h4 class="text-danger">@Html.Raw(TempData["kmua"])</h4>
+                            <a href="@Url.Action("MuaNgay", "GioHang", new { @id = @m.sanpham.masp, @strURL = Request.Url.ToString() })" class="item-actions-buy" name="buy-now">Mua ngay</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="item-actions">
+                            <div class="item-actions-cart" style="background: unset;">Tạm hết hàng</div>
+
+                        </div>
+                    }
+
+                </form>
+            </div>
+        </div>
+    }
+    <script>
+        $(document).ready(function () {
+            // Thêm class active cho ảnh thumbnail đầu tiên
+            $('.thumbnail-image:first').addClass('active');
+
+            // Xử lý click vào ảnh thumbnail
+            $('.thumbnail-image').click(function () {
+                // Xóa class active từ tất cả thumbnail
+                $('.thumbnail-image').removeClass('active');
+                // Thêm class active cho thumbnail được click
+                $(this).addClass('active');
+                // Lấy đường dẫn ảnh từ thumbnail
+                var newImageSrc = $(this).attr('src');
+                // Áp dụng hiệu ứng fade khi thay đổi ảnh
+                $('#zoom').fadeOut(300, function () {
+                    $(this).attr('src', newImageSrc).fadeIn(300);
+                });
+            });
+        });
+    </script>
+
+    <!-- Phần bình luận -->
+    <div class="comments-section">
+        <div class="section-title">
+            <h2>BÌNH LUẬN</h2>
+        </div>
+
+        <div class="comments-container">
+            @foreach (var m in ViewBag.ViewDanhGia)
+            {
+                <div class="comment-card">
+                    <div class="comment-header">
+                        <div class="comment-user">
+                            <img src="~/Content/images/user.jpg" class="user-avatar" alt="User avatar" />
+                            <div class="user-info">
+                                <h4 class="user-name">@m.khachhang.hoten</h4>
+                                <span class="comment-date">@String.Format("{0:dd/MM/yyyy HH:mm}", @m.danhgia.Ngaycapnhap)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comment-content">
+                        @m.danhgia.Content
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Session["Username"] == null)
+        {
+            <center><strong>Bạn phải <a href="@Url.Action("DangNhap","NguoiDung")">đăng nhập</a> để sử dụng chức năng này</strong></center><hr />
+        }
+        else
+        {
+            <div class="text-danger">@ViewData["notexistRating"]</div>
+            <div class="text-danger">@ViewData["existRating"]</div>
+            <div class="text-danger">@ViewData["chuadcdanhgia"]</div>
+
+            using (Html.BeginForm("SendDanhGia", "XemDonHang", FormMethod.Post))
+            {
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>Nội dung</div>
+                    <div class="d-flex align-items-center">
+                        <div>Đánh giá:</div>
+                        <div id="rateYo"></div>
+                        <input type="hidden" id="rating" name="rating" value="0" />
+                    </div>
+                </div>
+                <textarea name="content" class="form-control comment-input" style="outline: none; margin-bottom: 5px;"></textarea>
+                <div>
+                    <input class="btn btn-danger" type="submit" value="Gửi" />
+                    <input data-val="true"
+                           data-val-number="The field id_sp must be a number."
+                           data-val-required="The id_sp field is required."
+                           id="id_sp"
+                           name="id_sp"
+                           type="hidden"
+                           value="0" />
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Sản phẩm ngẫu nhiên -->
+    <div class="section-title">
+        <h2>CÓ THỂ BẠN CŨNG THÍCH</h2>
+    </div>
+    <div class="related-products-container">
+        <div class="related-products-slider">
+            <div class="slider-nav prev">
+                <svg viewBox="0 0 24 24">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+                </svg>
+            </div>
+
+            <div class="slider-track">
+                @foreach (var item in ViewBag.SelectedPostt)
+                {
+                    <div class="col-lg-2_5 col-md-4 col-6">
+                        <a href="@Url.Action("Details", "XemDonHang", new { id = @item.sanpham.masp })" class="item-card">
+                            <div class="item-card-image">
+                                <img src="@item.sanpham.hinh"
+                                     data-src="@item.sanpham.hinh"
+                                     alt="@item.sanpham.tensp"
+                                     loading="lazy">
+                            </div>
+                            @if (@item.sanpham.giamgia == 0 || @item.sanpham.giamgia == null)
+                            {
+                                <div class="item-card-badge">
+                                    <h4>Mới</h4>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="item-card-badge">
+                                    <h4>-@item.sanpham.giamgia%</h4>
+                                </div>
+                            }
+                            <div class="item-card-content">
+                                <div class="item-card-title">
+                                    @item.sanpham.tensp
+                                </div>
+                                <div class="item-card-price">
+                                    @if (!(@item.sanpham.giamgia == 0 || @item.sanpham.giamgia == null))
+                                    {
+                                        <div class="item-card-price-original">
+                                            <span class="Price">
+                                                <bdi>
+                                                    @String.Format("{0:N0}", @item.sanpham.giaban)
+                                                    <span class="currency-symbol">₫</span>
+                                                </bdi>
+                                            </span>
+                                        </div>
+                                    }
+                                    <div class="item-card-price-current">
+                                        <span class="Price">
+                                            <bdi>
+                                                @String.Format("{0:N0}", @item.sanpham.giakhuyenmai)
+                                                <span class="currency-symbol">₫</span>
+                                            </bdi>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+
+            <div class="slider-nav next">
+                <svg viewBox="0 0 24 24">
+                    <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Hiển thị chi tiết sản phẩm -->
+
+
+<style>
+    /* Main Container */
+    .main-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        background-color: #fff;
+        box-shadow: 0 2px 15px rgba(74, 144, 226, 0.1);
+    }
+
+    /* Back to Shopping Link */
+    .continue-shopping {
+        display: inline-flex;
+        align-items: center;
+        color: #4A90E2;
+        font-size: 16px;
+        text-decoration: none;
+        margin-bottom: 30px;
+        transition: color 0.3s ease;
+        padding: 8px 16px;
+        border-radius: 8px;
+        background: rgba(74, 144, 226, 0.1);
+    }
+
+        .continue-shopping i {
+            margin-right: 8px;
+            font-size: 20px;
+        }
+
+        .continue-shopping:hover {
+            color: #357ABD;
+            background: rgba(74, 144, 226, 0.2);
+        }
+
+    /* Product Details Section */
+    .item-details {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(74, 144, 226, 0.1);
+        overflow: hidden;
+        margin: 20px 0;
+        padding: 20px;
+    }
+
+    /* Gallery Section */
+    .item-details-gallery {
+        padding: 20px;
+    }
+
+    .main-preview {
+        border: 2px solid rgba(74, 144, 226, 0.1);
+        padding: 10px;
+        border-radius: 12px;
+        background: #fff;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+
+        .main-preview:hover {
+            border-color: #4A90E2;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.15);
+        }
+
+        .main-preview img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+    .item-thumbnail {
+        gap: 12px;
+        overflow-x: auto;
+        padding: 10px 0;
+        scrollbar-width: thin;
+        scrollbar-color: #4A90E2 #f0f0f0;
+    }
+
+    .thumbnail-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border: 2px solid #f0f0f0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .thumbnail-image:hover {
+            border-color: #4A90E2;
+            transform: translateY(-2px);
+        }
+
+    /* Product Info Section */
+    .item-details-info {
+        padding: 20px 30px;
+    }
+
+        .item-details-info h3 {
+            font-size: 24px;
+            color: #2C3E50;
+            margin-bottom: 20px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+    .brief-description {
+        color: #5D6D7E;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        font-size: 16px;
+    }
+
+    /* Pricing Section */
+    .item-pricing {
+        margin: 25px 0;
+        padding: 20px;
+        border-radius: 12px;
+        background: rgba(74, 144, 226, 0.05);
+    }
+
+    .item-pricing-original {
+        color: #95A5A6;
+        text-decoration: line-through;
+        margin-bottom: 8px;
+        font-size: 18px;
+    }
+
+    .item-pricing-current {
+        color: #4A90E2;
+        font-weight: bold;
+    }
+
+    .currency-symbol {
+        margin-left: 4px;
+        font-size: 0.8em;
+        color: #4A90E2;
+    }
+
+    /* Quantity Selector */
+    .quantity-selector {
+        margin: 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #F8FAFC;
+        border-radius: 8px;
+    }
+
+        .quantity-selector span {
+            color: #2C3E50;
+            font-weight: 500;
+        }
+
+    .quantity-input input[type="number"] {
+        width: 80px;
+        height: 40px;
+        padding: 0 12px;
+        border: 2px solid #4A90E2;
+        border-radius: 8px;
+        font-size: 16px;
+        color: #2C3E50;
+        background: white;
+        transition: all 0.3s ease;
+    }
+
+        .quantity-input input[type="number"]:focus {
+            outline: none;
+            border-color: #357ABD;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+    /* Action Buttons */
+    .item-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .item-actions-cart,
+    .item-actions-buy {
+        padding: 12px 35px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .item-actions-cart {
+        background-color: white;
+        color: #4A90E2;
+        border: 2px solid #4A90E2;
+    }
+
+    .item-actions-buy {
+        background-color: #4A90E2;
+        color: white;
+        border: 2px solid #4A90E2;
+    }
+
+    .item-actions-cart:hover {
+        background-color: rgba(74, 144, 226, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .item-actions-buy:hover {
+        background-color: #357ABD;
+        transform: translateY(-2px);
+    }
+
+    /* Section Titles */
+    .section-title {
+        margin: 2rem auto;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #4A90E2, #357ABD);
+        display: flex;
+        flex-direction: column; /* Thêm mới */
+        align-items: center; /* Thêm mới */
+        justify-content: center; /* Thêm mới */
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 6px 20px rgba(74, 144, 226, 0.25);
+        max-width: 80%; /* Thêm mới */
+        position: relative; /* Thêm mới */
+        overflow: hidden; /* Thêm mới */
+    }
+
+        .section-title h2 {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient( to right, transparent, rgba(255, 255, 255, 0.2), transparent );
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+    @@keyframes shine {
+        0% {
+            transform: translateX(-100%) rotate(45deg);
+        }
+
+        100% {
+            transform: translateX(100%) rotate(45deg);
+        }
+    }
+
+    /* Product Description */
+    .product-description {
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(74, 144, 226, 0.1);
+        margin-top: 20px;
+        line-height: 1.6;
+        color: #2C3E50;
+    }
+
+    /* Comments Section */
+    .comments-section {
+    padding: 2rem;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    margin: 2rem 0;
+}
+
+.comments-container {
+    margin-top: 2rem;
+}
+
+/* Individual Comment Card */
+.comment-card {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    border: 1px solid #e2e8f0;
+}
+
+.comment-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border-color: #4A90E2;
+}
+
+/* Comment Header with User Info */
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.comment-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    object-fit: cover;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0;
+}
+
+.comment-date {
+    font-size: 0.9rem;
+    color: #718096;
+    margin-top: 0.2rem;
+}
+
+/* Comment Content */
+.comment-content {
+    color: #4a5568;
+    line-height: 1.8;
+    font-size: 1rem;
+    padding: 0.5rem 0;
+}
+
+/* Comment Input */
+.comment-input {
+    width: 100%;
+    min-height: 120px;
+    padding: 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    resize: vertical;
+    transition: all 0.3s ease;
+    margin: 1rem 0;
+}
+
+.comment-input:focus {
+    outline: none;
+    border-color: #4A90E2;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+/* Button Styling */
+.btn-danger {
+    background: linear-gradient(135deg, #4A90E2, #357ABD);
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+}
+
+.btn-danger:active {
+    transform: translateY(1px);
+}
+
+/* Animation for New Comments */
+@@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.comment-card {
+    animation: slideIn 0.5s ease-out;
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+    .comments-section {
+        padding: 1.5rem;
+    }
+
+    .comment-card {
+        padding: 1.25rem;
+    }
+}
+
+@@media (max-width: 480px) {
+    .comments-section {
+        padding: 1rem;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .comment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .user-name {
+        font-size: 1rem;
+    }
+
+    .comment-date {
+        font-size: 0.8rem;
+    }
+}
+
+    /* Related Products */
+    .related-products {
+        margin-top: 40px;
+    }
+
+        .related-products .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 992px) {
+        .item-details {
+            flex-direction: column;
+        }
+
+        .item-details-gallery,
+        .item-details-info {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .item-actions {
+            flex-direction: column;
+        }
+
+        .item-actions-cart,
+        .item-actions-buy {
+            width: 100%;
+        }
+
+        .section-title h2 {
+            font-size: 20px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .main-container {
+            padding: 15px 10px;
+        }
+
+        .quantity-selector {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .item-pricing-current {
+            font-size: 24px;
+        }
+    }
+
+    /* Rating Component Customization */
+    #rateYo {
+        margin: 10px 0;
+    }
+
+    .jq-ry-container {
+        padding: 0;
+    }
+
+        .jq-ry-container > .jq-ry-group-wrapper > .jq-ry-group > svg {
+            fill: #4A90E2;
+        }
+
+    /* Comment Form */
+    textarea[name="content"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid rgba(74, 144, 226, 0.2);
+        border-radius: 8px;
+        margin: 10px 0;
+        font-size: 16px;
+        resize: vertical;
+        min-height: 100px;
+        transition: all 0.3s ease;
+    }
+
+        textarea[name="content"]:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+    .btn-danger {
+        background-color: #4A90E2;
+        border-color: #4A90E2;
+        padding: 10px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-danger:hover {
+            background-color: #357ABD;
+            border-color: #357ABD;
+            transform: translateY(-2px);
+        }
+
+    /* Error Messages */
+    .text-danger {
+        color: #E74C3C;
+        margin: 10px 0;
+        font-size: 14px;
+        font-weight: 500;
+    }
+    /* Enhanced Related Products Section */
+    .related-products-container {
+        position: relative;
+        padding: 40px 0;
+        background: linear-gradient(to bottom, #f8fafc, #ffffff);
+        border-radius: 16px;
+        margin: 30px 0;
+    }
+
+    .related-products-slider {
+        position: relative;
+        overflow: hidden;
+        padding: 20px 0;
+    }
+
+    .slider-track {
+        display: flex;
+        transition: transform 0.5s ease-in-out;
+        gap: 20px;
+        padding: 0 40px;
+    }
+
+    .col-lg-2_5 {
+        flex: 0 0 20%;
+        min-width: 20%;
+        padding: 0 10px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .item-card {
+        position: relative;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: block;
+        text-decoration: none;
+        box-shadow: 0 4px 20px rgba(74, 144, 226, 0.08);
+        height: 100%;
+    }
+
+        .item-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 28px rgba(74, 144, 226, 0.15);
+        }
+
+        .item-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(74, 144, 226, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .item-card:hover::before {
+            opacity: 1;
+        }
+
+    .item-card-image {
+        position: relative;
+        padding-top: 100%;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+
+        .item-card-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient( to right, transparent, rgba(255, 255, 255, 0.3), transparent );
+            transform: skewX(-25deg);
+            transition: all 0.75s ease;
+        }
+
+    .item-card:hover .item-card-image::after {
+        animation: shine 1.5s infinite;
+    }
+
+    @@keyframes shine {
+        100% {
+            left: 150%;
+        }
+    }
+
+    .item-card-image img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: transform;
+    }
+
+    .item-card:hover .item-card-image img {
+        transform: scale(1.08) rotate(1deg);
+    }
+
+    .item-card-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: linear-gradient(135deg, #ff4757, #ff6b81); /* Đổi màu sang đỏ */
+        color: white;
+        padding: 8px 16px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 2;
+        box-shadow: 0 4px 12px rgba(255, 71, 87, 0.2); /* Điều chỉnh màu shadow */
+        transform: translateZ(0);
+        backdrop-filter: blur(4px);
+    }
+
+        .item-card-badge h4 {
+            margin: 0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+    .item-card-content {
+        padding: 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .item-card-title {
+        color: #2C3E50;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        line-height: 1.5;
+        height: 48px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        transition: color 0.3s ease;
+    }
+
+    .item-card:hover .item-card-title {
+        color: #4A90E2;
+    }
+
+    .item-card-price-original {
+        color: #95A5A6;
+        font-size: 14px;
+        margin-bottom: 8px;
+        position: relative;
+        display: inline-block;
+    }
+
+
+    .item-card-price-current {
+        color: #4A90E2;
+        font-weight: 700;
+        font-size: 20px;
+        padding: 0 20px 20px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .item-card:hover .item-card-price-current {
+        transform: scale(1.05);
+        color: #357ABD;
+    }
+
+    .currency-symbol {
+        font-size: 0.8em;
+        font-weight: 500;
+        opacity: 0.9;
+    }
+
+    /* Slider Navigation */
+    .slider-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.15);
+        transition: all 0.3s ease;
+        z-index: 3;
+    }
+
+        .slider-nav:hover {
+            background: #4A90E2;
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 6px 16px rgba(74, 144, 226, 0.25);
+        }
+
+        .slider-nav svg {
+            width: 24px;
+            height: 24px;
+            fill: #4A90E2;
+            transition: fill 0.3s ease;
+        }
+
+        .slider-nav:hover svg {
+            fill: white;
+        }
+
+        .slider-nav.prev {
+            left: 10px;
+        }
+
+        .slider-nav.next {
+            right: 10px;
+        }
+
+    /* Slider Pagination */
+    .slider-pagination {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .pagination-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #CBD5E0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .pagination-dot.active {
+            width: 24px;
+            border-radius: 4px;
+            background: #4A90E2;
+        }
+
+    /* Loading Skeleton Animation */
+    @@keyframes skeleton-loading {
+        0% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0 50%;
+        }
+    }
+
+    .skeleton {
+        background: linear-gradient( 90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75% );
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 1400px) {
+        .col-lg-2_5 {
+            flex: 0 0 25%;
+            min-width: 25%;
+        }
+    }
+
+    @@media (max-width: 1200px) {
+        .col-lg-2_5 {
+            flex: 0 0 33.333%;
+            min-width: 33.333%;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .col-lg-2_5 {
+            flex: 0 0 50%;
+            min-width: 50%;
+        }
+
+        .item-card-content {
+            padding: 15px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .col-lg-2_5 {
+            flex: 0 0 100%;
+            min-width: 100%;
+        }
+
+        .slider-nav {
+            width: 35px;
+            height: 35px;
+        }
+
+        .item-card-title {
+            height: auto;
+            -webkit-line-clamp: 3;
+        }
+    }
+
+    /* Custom Scrollbar */
+    .related-products-slider::-webkit-scrollbar {
+        height: 0;
+        width: 0;
+    }
+
+    /* Hover Effects and Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .item-card {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    /* Add some micro-interactions */
+    .item-card-badge {
+        transform-origin: right;
+    }
+
+    .item-card:hover .item-card-badge {
+        animation: pulse 1s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #ff6b81, #ff4757); /* Đảo màu khi pulse */
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const sliderTrack = document.querySelector('.slider-track');
+        const slides = document.querySelectorAll('.col-lg-2_5');
+        const prevBtn = document.querySelector('.slider-nav.prev');
+        const nextBtn = document.querySelector('.slider-nav.next');
+
+        let currentIndex = 0;
+        let slideWidth = slides[0].offsetWidth;
+        let autoplayInterval;
+
+        // Khởi tạo pagination
+        const paginationContainer = document.createElement('div');
+        paginationContainer.className = 'slider-pagination';
+        const totalPages = Math.ceil(slides.length / 5);
+
+        for (let i = 0; i < totalPages; i++) {
+            const dot = document.createElement('div');
+            dot.className = `pagination-dot ${i === 0 ? 'active' : ''}`;
+            dot.addEventListener('click', () => goToSlide(i));
+            paginationContainer.appendChild(dot);
+        }
+        sliderTrack.parentElement.appendChild(paginationContainer);
+
+        function updatePagination() {
+            const dots = document.querySelectorAll('.pagination-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentIndex);
+            });
+        }
+
+        function goToSlide(index) {
+            currentIndex = index;
+            const offset = -index * (slideWidth * 5);
+            sliderTrack.style.transform = `translateX(${offset}px)`;
+            updatePagination();
+        }
+
+        function nextSlide() {
+            if (currentIndex < Math.floor(slides.length / 5)) {
+                currentIndex++;
+            } else {
+                currentIndex = 0;
+            }
+            goToSlide(currentIndex);
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--;
+            } else {
+                currentIndex = Math.floor(slides.length / 5);
+            }
+            goToSlide(currentIndex);
+        }
+
+        // Tự động chuyển slide
+        function startAutoplay() {
+            autoplayInterval = setInterval(nextSlide, 5000); // Chuyển slide mỗi 5 giây
+        }
+
+        function stopAutoplay() {
+            clearInterval(autoplayInterval);
+        }
+
+        // Thêm event listeners
+        prevBtn?.addEventListener('click', () => {
+            prevSlide();
+            stopAutoplay();
+            startAutoplay();
+        });
+
+        nextBtn?.addEventListener('click', () => {
+            nextSlide();
+            stopAutoplay();
+            startAutoplay();
+        });
+
+        sliderTrack.addEventListener('mouseenter', stopAutoplay);
+        sliderTrack.addEventListener('mouseleave', startAutoplay);
+
+        // Xử lý responsive
+        window.addEventListener('resize', () => {
+            slideWidth = slides[0].offsetWidth;
+            goToSlide(currentIndex);
+        });
+
+        // Touch events for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        sliderTrack.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            stopAutoplay();
+        });
+
+        sliderTrack.addEventListener('touchmove', (e) => {
+            touchEndX = e.touches[0].clientX;
+        });
+
+        sliderTrack.addEventListener('touchend', () => {
+            const swipeDistance = touchStartX - touchEndX;
+            if (Math.abs(swipeDistance) > 50) {
+                if (swipeDistance > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+            startAutoplay();
+        });
+
+        // Lazy loading cho images
+        const lazyLoadImages = () => {
+            const images = document.querySelectorAll('.item-card-image img[data-src]');
+            images.forEach(img => {
+                if (img.getBoundingClientRect().top < window.innerHeight + 100) {
+                    img.src = img.dataset.src;
+                    img.removeAttribute('data-src');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', lazyLoadImages);
+        window.addEventListener('resize', lazyLoadImages);
+        lazyLoadImages();
+
+        // Khởi động autoplay
+        startAutoplay();
+    });
+</script>

@@ -1,0 +1,484 @@
+﻿@model _24hstore.Models.DonHang
+@{
+    ViewBag.Title = "Xác nhận hủy đơn hàng";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<div class="delete-container">
+    <div class="delete-card">
+        <div class="delete-header">
+            <div class="delete-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2 class="delete-title">Xác nhận hủy đơn hàng #@Model.madon</h2>
+        </div>
+
+        <div class="delete-content">
+            <div class="order-info">
+                <div class="info-group">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i>
+                            Khách hàng
+                        </div>
+                        <div class="info-value">@Model.KhachHang.hoten</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-money-bill-wave"></i>
+                            Thanh toán
+                        </div>
+                        <div class="info-value">@string.Format("{0:N0} VNĐ", Model.thanhtoan)</div>
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-calendar"></i>
+                            Ngày đặt
+                        </div>
+                        <div class="info-value">
+                            @(Model.ngaydat.HasValue ? Model.ngaydat.Value.ToString("dd/MM/yyyy") : "-")
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-calendar-check"></i>
+                            Ngày giao
+                        </div>
+                        <div class="info-value">
+                            @(Model.ngaygiao.HasValue ? Model.ngaygiao.Value.ToString("dd/MM/yyyy") : "-")
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-info-circle"></i>
+                            Trạng thái
+                        </div>
+                        @{
+                            var statusClass = "";
+                            var icon = "";
+                            switch (Model.giaohang.ToLower())
+                            {
+                                case "chờ xử lý":
+                                    statusClass = "waiting";
+                                    icon = "clock";
+                                    break;
+                                case "đang xử lý":
+                                    statusClass = "processing";
+                                    icon = "cog";
+                                    break;
+                                case "đang giao":
+                                    statusClass = "delivering";
+                                    icon = "truck";
+                                    break;
+                                case "giao thành công":
+                                    statusClass = "completed";
+                                    icon = "check-circle";
+                                    break;
+                                case "hủy":
+                                    statusClass = "cancelled";
+                                    icon = "ban";
+                                    break;
+                            }
+                        }
+                        <div class="status-badge @statusClass">
+                            <i class="fas fa-@icon"></i>
+                            <span>@Model.giaohang</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="warning-message">
+                    <p><strong>Lưu ý:</strong> Sau khi hủy, đơn hàng sẽ không thể khôi phục lại được.</p>
+                    <p>Hãy đảm bảo bạn đã liên hệ với khách hàng trước khi hủy đơn.</p>
+                </div>
+            </div>
+
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                <div class="action-buttons">
+                    <a href="@Url.Action("Index")" class="btn-cancel">
+                        <i class="fas fa-arrow-left"></i>
+                        Quay lại
+                    </a>
+                    <button type="submit" class="btn-confirm" id="btnCancelOrder">
+                        <i class="fas fa-trash-alt"></i>
+                        Xác nhận hủy đơn
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Thêm div thông báo thành công (ẩn mặc định) -->
+<div id="successMessage" class="success-notification" style="display: none;">
+    <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <div class="success-content">
+        <h3>Hủy đơn hàng thành công!</h3>
+        <p>Đơn hàng #@Model.madon đã được hủy.</p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Bỏ hộp thoại xác nhận, thay vào đó xử lý trực tiếp khi submit form
+        const form = document.querySelector('form');
+        const btnCancelOrder = document.getElementById('btnCancelOrder');
+
+        if (form && btnCancelOrder) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault(); // Ngăn form submit mặc định
+
+                // Thêm overlay vào body
+                const overlay = document.createElement('div');
+                overlay.classList.add('overlay');
+                document.body.appendChild(overlay);
+
+                // Hiển thị thông báo thành công
+                const successMessage = document.getElementById('successMessage');
+                successMessage.style.display = 'flex';
+
+                // Đợi 2 giây rồi chuyển hướng về trang Index
+                setTimeout(function () {
+                    // Submit form sau khi hiển thị thông báo
+                    form.submit();
+                }, 2000);
+            });
+        }
+
+        // Add pulsing animation to warning icon
+        const warningIcon = document.querySelector('.warning-icon i');
+        if (warningIcon) {
+            setInterval(() => {
+                warningIcon.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    warningIcon.style.transform = 'scale(1)';
+                }, 500);
+            }, 1500);
+        }
+    });
+</script>
+
+<style>
+    :root {
+        --primary-color: #4f46e5;
+        --primary-light: #818cf8;
+        --primary-dark: #4338ca;
+        --success-color: #10b981;
+        --success-light: #d1fae5;
+        --warning-color: #f59e0b;
+        --warning-light: #fef3c7;
+        --danger-color: #ef4444;
+        --danger-light: #fee2e2;
+        --info-color: #3b82f6;
+        --info-light: #dbeafe;
+        --dark-color: #1f2937;
+        --gray-color: #6b7280;
+        --light-gray: #f3f4f6;
+        --white: #ffffff;
+        --border-radius: 0.75rem;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --transition: all 0.3s ease;
+    }
+
+    .delete-container {
+        width: 100%;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    .delete-card {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    @@keyframes fadeIn {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .delete-header {
+        background: linear-gradient(135deg, var(--danger-color) 0%, #b91c1c 100%);
+        padding: 2rem;
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .delete-icon {
+        background: rgba(255, 255, 255, 0.2);
+        height: 3.5rem;
+        width: 3.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+    }
+
+    .delete-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .delete-content {
+        padding: 2rem;
+    }
+
+    .order-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .info-label {
+        color: var(--gray-color);
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-value {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        width: fit-content;
+    }
+
+        .status-badge.waiting {
+            background: var(--info-light);
+            color: #1e40af;
+        }
+
+        .status-badge.processing {
+            background: #f0fdfa;
+            color: #0f766e;
+        }
+
+            .status-badge.processing i {
+                animation: spin 2s linear infinite;
+            }
+
+        .status-badge.delivering {
+            background: var(--warning-light);
+            color: #92400e;
+        }
+
+        .status-badge.completed {
+            background: var(--success-light);
+            color: #166534;
+        }
+
+        .status-badge.cancelled {
+            background: var(--danger-light);
+            color: #991b1b;
+        }
+
+    .warning-box {
+        background: var(--danger-light);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .warning-icon {
+        color: var(--danger-color);
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+
+    .warning-message {
+        color: #991b1b;
+    }
+
+        .warning-message p {
+            margin: 0.5rem 0;
+        }
+
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    .btn-cancel,
+    .btn-confirm {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--border-radius);
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: var(--transition);
+        border: none;
+    }
+
+    .btn-cancel {
+        background: var(--light-gray);
+        color: var(--dark-color);
+    }
+
+        .btn-cancel:hover {
+            background: #e5e7eb;
+        }
+
+    .btn-confirm {
+        background: var(--danger-color);
+        color: var(--white);
+    }
+
+        .btn-confirm:hover {
+            background: #dc2626;
+        }
+
+    /* CSS cho thông báo thành công */
+    .success-notification {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        padding: 2rem;
+        max-width: 500px;
+        width: 90%;
+        z-index: 1000;
+        animation: slideIn 0.5s ease forwards;
+    }
+
+    .success-icon {
+        font-size: 3rem;
+        color: var(--success-color);
+        margin-right: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .success-content h3 {
+        margin: 0 0 0.5rem 0;
+        color: var(--dark-color);
+    }
+
+    .success-content p {
+        margin: 0;
+        color: var(--gray-color);
+    }
+
+    /* Thêm overlay nền mờ */
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -40%);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    @@keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .delete-header {
+            flex-direction: column;
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .delete-content {
+            padding: 1.5rem;
+        }
+
+        .action-buttons {
+            flex-direction: column-reverse;
+        }
+
+        .btn-cancel,
+        .btn-confirm {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .info-group {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

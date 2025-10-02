@@ -1,0 +1,192 @@
+﻿@model _24hstore.Models.DanhMuc
+@{
+    ViewBag.Title = "Chi tiết danh mục";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<div class="container">
+    <div class="details-header">
+        <h1 class="page-title">
+            <i class="fas fa-info-circle"></i>
+            Chi tiết Danh mục
+        </h1>
+    </div>
+
+    <div class="details-card">
+        <div class="details-content">
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-tag"></i>
+                    Tên danh mục
+                </div>
+                <div class="detail-value">
+                    @Html.DisplayFor(model => model.tendanhmuc)
+                </div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-label">
+                    <i class="fas fa-hashtag"></i>
+                    Mã danh mục
+                </div>
+                <div class="detail-value">
+                    @Html.DisplayFor(model => model.idDanhmuc)
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="@Url.Action("Edit", "DanhMuc", new { id = Model.idDanhmuc })" class="edit-button">
+                <i class="fas fa-edit"></i>
+                Chỉnh sửa
+            </a>
+            <a href="@Url.Action("Index", "DanhMuc")" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .details-header {
+        background: linear-gradient(135deg, #ff9f43 0%, #ff7e1f 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(255, 159, 67, 0.25);
+        color: white;
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .details-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+        animation: rotate 20s linear infinite;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .details-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        animation: slideUp 0.5s ease-out;
+    }
+
+    .details-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .detail-item {
+        border-bottom: 1px solid #fff0e5;
+        padding-bottom: 1.5rem;
+    }
+
+    .detail-label {
+        color: #666;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .detail-value {
+        color: #ff7e1f;
+        font-size: 1.25rem;
+        font-weight: 600;
+        padding-left: 1.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #fff0e5;
+    }
+
+    .edit-button, .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .edit-button {
+        background: #e0e7ff;
+        color: #4f46e5;
+    }
+
+    .edit-button:hover {
+        background: #c7d2fe;
+        transform: translateY(-2px);
+    }
+
+    .back-button {
+        background: #fff8f3;
+        color: #ff7e1f;
+    }
+
+    .back-button:hover {
+        background: #ffe5d3;
+        transform: translateY(-2px);
+    }
+
+    @@keyframes rotate {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

@@ -1,0 +1,415 @@
+﻿@model _24hstore.Models.DonHang
+
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+</head>
+<body>
+    <div class="edit-container">
+        <div class="edit-header">
+            <h1 class="edit-title">
+                <i class="fas fa-edit"></i>
+                Chỉnh sửa đơn hàng #@Model.madon
+            </h1>
+            <div class="order-info">
+                <div class="info-card">
+                    <div class="info-label">Mã khách hàng</div>
+                    <div class="info-value">@Model.makh</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Tổng thanh toán</div>
+                    <div class="info-value">@string.Format("{0:N0} VNĐ", @Model.thanhtoan)</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Ngày đặt</div>
+                    @(Model.ngaygiao.HasValue ? String.Format("{0:dd/MM/yyyy HH:mm}", Model.ngaygiao.Value) : "Chưa cập nhật")
+                </div>
+            </div>
+        </div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            @Html.HiddenFor(model => model.madon)
+            @Html.HiddenFor(model => model.makh)
+            @Html.HiddenFor(model => model.thanhtoan)
+            @Html.HiddenFor(model => model.ngaydat)
+            <div class="edit-form">
+                <div class="form-group">
+                    <label class="form-label">Trạng thái đơn hàng</label>
+                    <select name="giaohang" class="status-select">
+                        <option value="chờ xử lý" @(Model.giaohang == "chờ xử lý" ? "selected" : "")>Chờ xử lý</option>
+                        <option value="đang xử lý" @(Model.giaohang == "đang xử lý" ? "selected" : "")>Đang xử lý</option>
+                        <option value="đang giao" @(Model.giaohang == "đang giao" ? "selected" : "")>Đang giao</option>
+                        <option value="giao thành công" @(Model.giaohang == "giao thành công" ? "selected" : "")>Giao thành công</option>
+                        <option value="hủy" @(Model.giaohang == "hủy" ? "selected" : "")>Hủy</option>
+                    </select>
+                    <div class="status-badge" data-status="@Model.giaohang">
+                        <i class="fas fa-@(Model.giaohang == "đang xử lý" ? "cog fa-spin" :
+                 Model.giaohang == "chờ xử lý" ? "clock" :
+                 Model.giaohang == "đang giao" ? "truck" :
+                 Model.giaohang == "giao thành công" ? "check-circle" :
+                 Model.giaohang == "hủy" ? "ban" : "info-circle")"></i>
+                        <span>@Model.giaohang</span>
+                    </div>
+                    @Html.ValidationMessageFor(model => model.giaohang, "", new { @class = "validation-message" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ngày giao hàng</label>
+                    <input type="datetime-local" name="NgayGiao" class="form-control"
+                           value="@(Model.ngaygiao.HasValue ? Model.ngaygiao.Value.ToString("yyyy-MM-ddTHH:mm") : DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" />
+                    @Html.ValidationMessageFor(model => model.ngaygiao, "", new { @class = "validation-message" })
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Lưu thay đổi
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Quay lại
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Đảm bảo ngày giao hàng hiển thị đúng định dạng
+            const dateInput = document.querySelector('input[name="NgayGiao"]');
+
+            // Hàm kiểm tra giá trị hợp lệ
+            function isValidDate(dateString) {
+                // Kiểm tra định dạng yyyy-MM-ddTHH:mm
+                const regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+                if (!regex.test(dateString)) return false;
+
+                // Kiểm tra ngày tháng năm hợp lệ
+                const date = new Date(dateString);
+                return date instanceof Date && !isNaN(date) && date.getFullYear() <= 2100;
+            }
+
+            // Thiết lập giá trị mặc định nếu giá trị hiện tại không hợp lệ
+            if (dateInput && (!dateInput.value || !isValidDate(dateInput.value))) {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+
+                dateInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+            }
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            // Animation for form elements
+            const formGroups = document.querySelectorAll('.form-group');
+            formGroups.forEach((group, index) => {
+                group.style.opacity = '0';
+                group.style.transform = 'translateY(20px)';
+                group.style.transition = 'all 0.3s ease';
+
+                setTimeout(() => {
+                    group.style.opacity = '1';
+                    group.style.transform = 'translateY(0)';
+                }, 100 * (index + 1));
+            });
+
+            // Status select styling
+            const statusSelect = document.querySelector('.status-select');
+
+            function updateStatusBadge(status) {
+                const icons = {
+                    'chờ xử lý': 'clock',
+                    'đang xử lý': 'cog fa-spin',
+                    'đang giao': 'truck',
+                    'giao thành công': 'check-circle',
+                    'hủy': 'ban',
+                    'default': 'info-circle'
+                };
+
+                const badgeHTML = `
+            <i class="fas fa-${icons[status] || icons['default']}"></i>
+            <span>${status}</span>
+        `;
+
+                const newBadge = document.createElement('div');
+                newBadge.className = 'status-badge animate';
+                newBadge.setAttribute('data-status', status);
+                newBadge.innerHTML = badgeHTML;
+
+                const existingBadge = statusSelect.parentElement.querySelector('.status-badge');
+                if (existingBadge) {
+                    existingBadge.replaceWith(newBadge);
+                } else {
+                    statusSelect.parentElement.appendChild(newBadge);
+                }
+
+                // Remove animation class after it completes
+                setTimeout(() => {
+                    newBadge.classList.remove('animate');
+                }, 300);
+            }
+
+            // Add change event listener
+            statusSelect.addEventListener('change', function () {
+                updateStatusBadge(this.value);
+            });
+
+            // Trigger initial status badge
+            updateStatusBadge(statusSelect.value);
+        });
+    </script>
+</body>
+</html>
+
+<style>
+    .edit-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .edit-header {
+        background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+        padding: 2rem;
+        color: white;
+        position: relative;
+    }
+
+    .edit-title {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .order-info {
+        margin-top: 1.5rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 0.5rem;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        opacity: 0.8;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+        font-size: 1.25rem;
+        font-weight: 500;
+    }
+
+    .edit-form {
+        padding: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: #374151;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            outline: none;
+        }
+
+    .status-select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        background: white;
+    }
+
+    .date-picker {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+    .btn-secondary {
+        background: #6b7280;
+        color: white;
+    }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 1rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-top: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .status-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-badge:hover::before {
+            opacity: 1;
+        }
+
+        .status-badge i {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .status-badge:hover i {
+            transform: scale(1.2);
+        }
+
+        /* Trạng thái "Chờ xử lý" */
+        .status-badge[data-status="chờ xử lý"] {
+            background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+            color: white;
+        }
+
+        /* Trạng thái "Đang xử lý" */
+        .status-badge[data-status="đang xử lý"] {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            color: white;
+        }
+
+        /* Trạng thái "Đang giao" */
+        .status-badge[data-status="đang giao"] {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: white;
+        }
+
+        /* Trạng thái "Giao thành công" */
+        .status-badge[data-status="giao thành công"] {
+            background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+            color: white;
+        }
+
+        /* Trạng thái "Hủy" */
+        .status-badge[data-status="hủy"] {
+            background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+            color: white;
+        }
+
+    @@keyframes statusChange {
+        0% {
+            transform: translateY(-10px);
+            opacity: 0;
+        }
+
+        100% {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .status-badge.animate {
+        animation: statusChange 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .validation-message {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Animation */
+    @@keyframes slideIn {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .edit-container {
+        animation: slideIn 0.5s ease-out;
+    }
+</style>

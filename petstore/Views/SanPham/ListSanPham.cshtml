@@ -1,0 +1,1270 @@
+﻿@model _24hstore.Models.HomeModel
+@{
+    ViewBag.Title = "Danh Sách Sản Phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!-- HTML Structure -->
+<div class="store-container">
+    <!-- Hero Slider -->
+    <div class="hero-slider">
+        <div class="slider-wrapper">
+            <div class="slide active">
+                <img src="~/Content/admin/img/background1.jpg" alt="Ưu đãi 24h">
+            </div>
+            <div class="slide">
+                <img src="~/Content/admin/img/background2.jpg" alt="Khuyến mãi đặc biệt">
+            </div>
+            <div class="slide">
+                <img src="~/Content/admin/img/background3.jpg" alt="Sản phẩm mới">
+            </div>
+        </div>
+        <div class="slider-nav">
+            <div class="slider-prev">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+            <div class="slider-next">
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Products -->
+    <section class="featured-products">
+        <div class="section-header">
+            <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+        </div>
+        <div class="product-grid">
+            @foreach (var item in Model.ListProduct.OrderByDescending(x => x.masp).Take(8))
+            {
+                <div class="product-card">
+                    <a href="@Url.Action("Details", "XemDonHang", new { id = item.masp })">
+                        <div class="product-image">
+                            <img src="@item.hinh" alt="@item.tensp">
+                            @if (item.giamgia == 0 || item.giamgia == null)
+                            {
+                                <div class="product-badge badge-new">Mới</div>
+                            }
+                            else
+                            {
+                                <div class="product-badge badge-sale">-@item.giamgia%</div>
+                            }
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-name">@item.tensp</h3>
+                            <div class="product-price">
+                                @if (!(item.giamgia == 0 || item.giamgia == null))
+                                {
+                                    <span class="price-old">@String.Format("{0:N0}", item.giaban)₫</span>
+                                }
+                                <span class="price-current">@String.Format("{0:N0}", item.giakhuyenmai)₫</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+        <a href="@Url.Action("TatCaSanPham", "SanPham")" class="view-more-btn">
+            <i class="fas fa-arrow-right"></i>
+            Xem Thêm
+        </a>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services">
+        <div class="section-header">
+            <h2 class="section-title">Dịch Vụ 24h</h2>
+        </div>
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-shopping-basket"></i>
+                </div>
+                <h3 class="service-title">Đặt Hàng 24/7</h3>
+                <p class="service-desc">Mua sắm mọi lúc, mọi nơi</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h3 class="service-title">Giao Hàng Nhanh</h3>
+                <p class="service-desc">Giao hàng trong 30 phút</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h3 class="service-title">Thanh Toán Tiện Lợi</h3>
+                <p class="service-desc">Nhiều phương thức thanh toán</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <h3 class="service-title">Ưu Đãi Đặc Biệt</h3>
+                <p class="service-desc">Khuyến mãi hấp dẫn mỗi ngày</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Products -->
+    <section class="category-products">
+        <div class="section-header">
+            <h2 class="section-title">Danh Mục Sản Phẩm</h2>
+        </div>
+        <div class="category-tabs">
+            <div class="category-tab active" data-category="food">Thức Ăn Nhanh</div>
+            <div class="category-tab" data-category="drinks">Đồ Uống</div>
+            <div class="category-tab" data-category="daily">Mì</div>
+        </div>
+        <div class="category-content food active">
+            <div class="product-grid">
+                @foreach (var item in Model.ListProduct.Where(n => n.idDanhmuc == 1))
+                {
+                    <div class="product-card">
+                        <a href="@Url.Action("Details", "XemDonHang", new { id = item.masp })">
+                            <div class="product-image">
+                                <img src="@item.hinh" alt="@item.tensp" data-src="@item.hinh">
+                                @if (item.giamgia == 0 || item.giamgia == null)
+                                {
+                                    <div class="product-badge badge-new">
+                                        <span>Mới</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="product-badge badge-sale">
+                                        <span>-@item.giamgia%</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name">@item.tensp</h3>
+                                <div class="product-price">
+                                    @if (!(item.giamgia == 0 || item.giamgia == null))
+                                    {
+                                        <div class="price-old">
+                                            <span>@String.Format("{0:N0}", item.giaban)₫</span>
+                                        </div>
+                                    }
+                                    <div class="price-current">
+                                        <span>@String.Format("{0:N0}", item.giakhuyenmai)₫</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                        <button class="add-to-cart-btn" data-product-id="@item.masp">
+                            <i class="fas fa-shopping-cart"></i>
+                            Thêm vào giỏ
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="category-content drinks">
+            <div class="product-grid">
+                @foreach (var item in Model.ListProduct.Where(n => n.idDanhmuc == 7))
+                {
+                    <div class="product-card">
+                        <a href="@Url.Action("Details", "XemDonHang", new { id = item.masp })">
+                            <div class="product-image">
+                                <img src="@item.hinh" alt="@item.tensp" data-src="@item.hinh">
+                                @if (item.giamgia == 0 || item.giamgia == null)
+                                {
+                                    <div class="product-badge badge-new">
+                                        <span>Mới</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="product-badge badge-sale">
+                                        <span>-@item.giamgia%</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name">@item.tensp</h3>
+                                <div class="product-price">
+                                    @if (!(item.giamgia == 0 || item.giamgia == null))
+                                    {
+                                        <div class="price-old">
+                                            <span>@String.Format("{0:N0}", item.giaban)₫</span>
+                                        </div>
+                                    }
+                                    <div class="price-current">
+                                        <span>@String.Format("{0:N0}", item.giakhuyenmai)₫</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                        <button class="add-to-cart-btn" data-product-id="@item.masp">
+                            <i class="fas fa-shopping-cart"></i>
+                            Thêm vào giỏ
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="category-content daily">
+            <div class="product-grid">
+                @foreach (var item in Model.ListProduct.Where(n => n.idDanhmuc == 6))
+                {
+                    <div class="product-card">
+                        <a href="@Url.Action("Details", "XemDonHang", new { id = item.masp })">
+                            <div class="product-image">
+                                <img src="@item.hinh" alt="@item.tensp" data-src="@item.hinh">
+                                @if (item.giamgia == 0 || item.giamgia == null)
+                                {
+                                    <div class="product-badge badge-new">
+                                        <span>Mới</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="product-badge badge-sale">
+                                        <span>-@item.giamgia%</span>
+                                    </div>
+                                }
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name">@item.tensp</h3>
+                                <div class="product-price">
+                                    @if (!(item.giamgia == 0 || item.giamgia == null))
+                                    {
+                                        <div class="price-old">
+                                            <span>@String.Format("{0:N0}", item.giaban)₫</span>
+                                        </div>
+                                    }
+                                    <div class="price-current">
+                                        <span>@String.Format("{0:N0}", item.giakhuyenmai)₫</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                        <button class="add-to-cart-btn" data-product-id="@item.masp">
+                            <i class="fas fa-shopping-cart"></i>
+                            Thêm vào giỏ
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <style>
+            /* Custom Properties */
+            :root {
+                --primary-color: #4A90E2;
+                --primary-dark: #357ABD;
+                --primary-light: #6BA4E8;
+                --accent-color: #FF6B6B;
+                --text-primary: #333333;
+                --text-secondary: #666666;
+                --background-light: #F5F7FA;
+                --border-radius: 8px;
+                --transition-base: all 0.3s ease;
+            }
+
+            /* Base Styles */
+            .store-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 1rem;
+            }
+
+            /* Hero Slider */
+            .hero-slider {
+                position: relative;
+                margin-bottom: 2rem;
+                border-radius: var(--border-radius);
+                overflow: hidden;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+
+            .slider-wrapper {
+                position: relative;
+                height: 400px;
+            }
+
+            .slide {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                transition: opacity 0.5s ease-in-out;
+            }
+
+                .slide.active {
+                    opacity: 1;
+                }
+
+                .slide img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+
+            .slider-nav {
+                position: absolute;
+                top: 50%;
+                width: 100%;
+                transform: translateY(-50%);
+                z-index: 10;
+            }
+
+            .slider-prev,
+            .slider-next {
+                position: absolute;
+                width: 40px;
+                height: 40px;
+                background: rgba(255,255,255,0.9);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: var(--transition-base);
+            }
+
+                .slider-prev:hover,
+                .slider-next:hover {
+                    background: white;
+                    transform: scale(1.1);
+                }
+
+            .slider-prev {
+                left: 20px;
+            }
+
+            .slider-next {
+                right: 20px;
+            }
+
+            .section-header {
+                margin: 2rem auto;
+                padding: 1rem 2rem;
+                border-radius: 8px;
+                background: linear-gradient(135deg, #4A90E2, #357ABD);
+                display: flex;
+                flex-direction: column; /* Thêm mới */
+                align-items: center; /* Thêm mới */
+                justify-content: center; /* Thêm mới */
+                border: 2px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 6px 20px rgba(74, 144, 226, 0.25);
+                max-width: 80%; /* Thêm mới */
+                position: relative; /* Thêm mới */
+                overflow: hidden; /* Thêm mới */
+            }
+
+                /* Thêm hiệu ứng shine */
+                .section-header::before {
+                    content: '';
+                    position: absolute;
+                    top: -50%;
+                    left: -50%;
+                    width: 200%;
+                    height: 200%;
+                    background: linear-gradient( to right, transparent, rgba(255, 255, 255, 0.3), transparent );
+                    transform: rotate(45deg);
+                    animation: shine 3s infinite;
+                }
+
+            @@keyframes shine {
+                0% {
+                    transform: translateX(-100%) rotate(45deg);
+                }
+
+                100% {
+                    transform: translateX(100%) rotate(45deg);
+                }
+            }
+
+            /* Điều chỉnh section-title */
+            .section-title {
+                font-size: 1.5rem;
+                color: white;
+                font-weight: 700; /* Tăng độ đậm */
+                text-align: center;
+                margin: 0;
+                padding: 0.5rem 0;
+                position: relative;
+                text-transform: uppercase;
+                letter-spacing: 2px; /* Tăng khoảng cách chữ */
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2); /* Thêm bóng chữ */
+            }
+
+            .view-more-btn {
+                display: block;
+                width: max-content;
+                margin: 2rem auto;
+                padding: 0.75rem 2rem;
+                background: var(--primary-color);
+                color: white;
+                border: none;
+                border-radius: 25px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                text-decoration: none;
+                box-shadow: 0 4px 10px rgba(74, 144, 226, 0.2);
+            }
+
+                .view-more-btn:hover {
+                    background: var(--primary-dark);
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 15px rgba(74, 144, 226, 0.3);
+                }
+
+            @@media (max-width: 768px) {
+                .section-header {
+                    max-width: 90%;
+                    padding: 0.75rem 1.5rem;
+                }
+
+                .category-tabs {
+                    justify-content: center;
+                    margin: 1rem auto;
+                }
+            }
+
+            @@media (max-width: 480px) {
+                .section-header {
+                    max-width: 95%;
+                    padding: 0.5rem 1rem;
+                }
+
+                .category-tabs {
+                    flex-wrap: wrap;
+                }
+            }
+
+            /* Product Grid */
+            .product-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            /* Product Card */
+            .product-card {
+                background: white;
+                border-radius: var(--border-radius);
+                overflow: hidden;
+                transition: var(--transition-base);
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            }
+
+                .product-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+                }
+
+                .product-card a {
+                    text-decoration: none;
+                    color: inherit;
+                }
+
+            .product-image {
+                position: relative;
+                padding-top: 100%;
+                overflow: hidden;
+            }
+
+                .product-image img {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform 0.5s ease;
+                }
+
+            .product-card:hover .product-image img {
+                transform: scale(1.05);
+            }
+
+            .product-badge {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                padding: 4px 12px;
+                border-radius: 20px;
+                font-size: 0.875rem;
+                font-weight: 600;
+                z-index: 1;
+            }
+
+            .badge-new {
+                background: var(--primary-color);
+                color: white;
+            }
+
+            .badge-sale {
+                background: #FF4545;
+                color: white;
+            }
+
+            .product-info {
+                padding: 1rem;
+            }
+
+            .product-name {
+                font-size: 1rem;
+                margin-bottom: 0.5rem;
+                color: var(--text-primary);
+                line-height: 1.4;
+                height: 2.8em;
+                overflow: hidden;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+            }
+
+            .product-price {
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .price-current {
+                font-size: 1.125rem;
+                color: var(--primary-color);
+                font-weight: 600;
+            }
+
+            .price-old {
+                font-size: 0.875rem;
+                color: var(--text-secondary);
+                text-decoration: line-through;
+            }
+
+            /* Services Grid */
+            .services-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 1.5rem;
+                margin: 2rem 0;
+            }
+
+            .service-card {
+                background: white;
+                padding: 1.5rem;
+                border-radius: var(--border-radius);
+                text-align: center;
+                transition: var(--transition-base);
+                position: relative;
+                overflow: hidden;
+            }
+
+                .service-card::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(135deg, rgba(74, 144, 226, 0.1) 0%, rgba(74, 144, 226, 0) 100%);
+                    opacity: 0;
+                    transition: var(--transition-base);
+                }
+
+                .service-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 8px 20px rgba(74, 144, 226, 0.15);
+                }
+
+                    .service-card:hover::before {
+                        opacity: 1;
+                    }
+
+            .service-icon {
+                font-size: 2.5rem;
+                color: var(--primary-color);
+                margin-bottom: 1rem;
+                transition: var(--transition-base);
+            }
+
+            .service-card:hover .service-icon {
+                transform: scale(1.1) rotate(5deg);
+            }
+
+            .service-title {
+                font-size: 1.25rem;
+                color: var(--text-primary);
+                margin-bottom: 0.5rem;
+            }
+
+            .service-desc {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+            }
+
+            /* Add to Cart Button */
+            .add-to-cart-btn {
+                width: 100%;
+                padding: 0.75rem;
+                background: var(--primary-color);
+                color: white;
+                border: none;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                transition: var(--transition-base);
+            }
+
+                .add-to-cart-btn:hover {
+                    background: var(--primary-dark);
+                }
+
+                .add-to-cart-btn.loading {
+                    opacity: 0.7;
+                    cursor: wait;
+                }
+
+                .add-to-cart-btn.success {
+                    background: #2ECC71;
+                }
+
+            /* Toast Notifications */
+            .toast-container {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 1000;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .toast {
+                background: white;
+                min-width: 250px;
+                padding: 1rem;
+                border-radius: var(--border-radius);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                transform: translateX(120%);
+                opacity: 0;
+                transition: all 0.3s ease;
+            }
+
+                .toast.show {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+
+            .toast-content {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .toast-success {
+                border-left: 4px solid #2ECC71;
+            }
+
+                .toast-success i {
+                    color: #2ECC71;
+                }
+
+            .toast-error {
+                border-left: 4px solid #E74C3C;
+            }
+
+                .toast-error i {
+                    color: #E74C3C;
+                }
+
+            /* Category Tabs */
+            .category-tabs {
+                display: flex;
+                gap: 1rem;
+                justify-content: flex-end; /* Căn phải */
+                margin: 1rem 0;
+                padding: 0.5rem 1rem;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 20px;
+                backdrop-filter: blur(5px);
+            }
+
+            .category-tab {
+                padding: 0.5rem 1.25rem;
+                background: rgba(255, 255, 255, 0.9);
+                border-radius: 20px;
+                cursor: pointer;
+                font-weight: 500;
+                transition: all 0.3s ease;
+            }
+
+                .category-tab:hover {
+                    background: white;
+                    transform: translateY(-2px);
+                }
+
+                .category-tab.active {
+                    background: var(--primary-color);
+                    color: white;
+                    box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+                }
+
+            /* Category Content */
+            .category-content {
+                display: none;
+                opacity: 0;
+                transform: translateY(10px);
+                transition: all 0.4s ease;
+            }
+
+                .category-content.active {
+                    display: block;
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+
+            /* Giới hạn số hàng sản phẩm nổi bật */
+            .featured-products .product-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 1.5rem;
+                margin-bottom: 1rem;
+                max-height: calc(2 * (220px + 1.5rem)); /* Giới hạn 2 hàng */
+                overflow: hidden;
+            }
+
+            /* Lazy Loading Animation */
+            img.loaded {
+                animation: fadeIn 0.5s ease;
+            }
+
+            @@keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.95);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            /* Loading States */
+            .loading-shimmer {
+                position: relative;
+                overflow: hidden;
+                background: #f6f7f8;
+            }
+
+                .loading-shimmer::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient( 90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100% );
+                    animation: shimmer 1.5s infinite;
+                }
+
+            @@keyframes highlightPulse {
+                0% {
+                    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.15);
+                }
+
+                50% {
+                    box-shadow: 0 4px 20px rgba(74, 144, 226, 0.25);
+                }
+
+                100% {
+                    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.15);
+                }
+            }
+
+            .section-header {
+                animation: highlightPulse 2s infinite;
+            }
+
+            @@keyframes shimmer {
+                0% {
+                    transform: translateX(-100%);
+                }
+
+                100% {
+                    transform: translateX(100%);
+                }
+            }
+
+            /* Quick View Animation */
+            @@keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* Responsive Design */
+            @@media (max-width: 1200px) {
+                .store-container {
+                    padding: 0 2rem;
+                }
+            }
+
+            @@media (max-width: 992px) {
+                .product-grid {
+                    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                }
+
+                .services-grid {
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                }
+
+                .slider-wrapper {
+                    height: 350px;
+                }
+            }
+
+            @@media (max-width: 768px) {
+                .store-container {
+                    padding: 0 1rem;
+                }
+
+                .section-title {
+                    font-size: 1.25rem;
+                }
+
+                .product-grid {
+                    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                    gap: 1rem;
+                }
+
+                .product-name {
+                    font-size: 0.875rem;
+                }
+
+                .price-current {
+                    font-size: 1rem;
+                }
+
+                .slider-wrapper {
+                    height: 250px;
+                }
+
+                .slider-prev,
+                .slider-next {
+                    width: 35px;
+                    height: 35px;
+                }
+
+                .service-card {
+                    padding: 1.25rem;
+                }
+
+                .service-icon {
+                    font-size: 2rem;
+                }
+
+                .service-title {
+                    font-size: 1.125rem;
+                }
+            }
+
+            @@media (max-width: 480px) {
+                .product-grid {
+                    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                }
+
+                .slider-wrapper {
+                    height: 200px;
+                }
+
+                .section-header {
+                    margin: 2rem 0;
+                    padding: 1.5rem;
+                    border-radius: var(--border-radius);
+                    background: linear-gradient(135deg, #4A90E2, #FFD700); /* Gradient xanh dương-vàng */
+                    box-shadow: 0 4px 15px rgba(74, 144, 226, 0.15);
+                }
+
+                .category-tabs {
+                    width: 100%;
+                    justify-content: flex-start;
+                }
+
+                .service-icon {
+                    font-size: 1.75rem;
+                }
+
+                .service-title {
+                    font-size: 1rem;
+                }
+
+                .toast {
+                    min-width: auto;
+                    width: calc(100% - 40px);
+                }
+            }
+
+            /* Helper Classes */
+            .fade-in {
+                animation: fadeIn 0.5s ease forwards;
+            }
+
+            .no-scroll {
+                overflow: hidden;
+            }
+
+            /* Smooth Scrolling */
+            html {
+                scroll-behavior: smooth;
+            }
+
+            /* Focus States */
+            button:focus,
+            a:focus {
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3);
+            }
+
+            /* Custom Scrollbar */
+            .custom-scroll {
+                scrollbar-width: thin;
+                scrollbar-color: var(--primary-color) var(--background-light);
+            }
+
+                .custom-scroll::-webkit-scrollbar {
+                    width: 6px;
+                    height: 6px;
+                }
+
+                .custom-scroll::-webkit-scrollbar-track {
+                    background: var(--background-light);
+                }
+
+                .custom-scroll::-webkit-scrollbar-thumb {
+                    background: var(--primary-color);
+                    border-radius: 3px;
+                }
+
+            /* Utility Classes */
+            .text-primary {
+                color: var(--primary-color);
+            }
+
+            .text-secondary {
+                color: var(--text-secondary);
+            }
+
+            .bg-primary {
+                background: var(--primary-color);
+            }
+
+            .bg-light {
+                background: var(--background-light);
+            }
+
+            .cart-bump {
+                animation: cartBump 0.3s ease;
+            }
+
+            @@keyframes cartBump {
+                0% {
+                    transform: scale(1);
+                }
+
+                50% {
+                    transform: scale(1.2);
+                }
+
+                100% {
+                    transform: scale(1);
+                }
+            }
+
+            /* Add to Cart Button Loading State */
+            .add-to-cart-btn.loading {
+                color: transparent !important;
+                pointer-events: none;
+                position: relative;
+            }
+
+                .add-to-cart-btn.loading::after {
+                    content: '';
+                    position: absolute;
+                    width: 20px;
+                    height: 20px;
+                    top: 50%;
+                    left: 50%;
+                    margin: -10px 0 0 -10px;
+                    border: 2px solid transparent;
+                    border-top-color: white;
+                    border-radius: 50%;
+                    animation: button-loading 0.8s linear infinite;
+                }
+
+            @@keyframes button-loading {
+                0% {
+                    transform: rotate(0deg);
+                }
+
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+        </style>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const initViewMore = () => {
+                    const featuredGrid = document.querySelector('.featured-products .product-grid');
+                    const products = featuredGrid?.children;
+
+                    if (products && products.length > 8) { // 8 sản phẩm = 2 hàng (4 sản phẩm/hàng)
+                        const viewMoreBtn = document.querySelector('.view-more-btn');
+                        if (viewMoreBtn) {
+                            viewMoreBtn.style.display = 'block';
+                        }
+                    }
+                };
+
+                initViewMore();
+                // Hero Slider Enhancement
+                const slider = {
+                    container: document.querySelector('.hero-slider'),
+                    slides: document.querySelectorAll('.slide'),
+                    prevBtn: document.querySelector('.slider-prev'),
+                    nextBtn: document.querySelector('.slider-next'),
+                    current: 0,
+                    interval: null,
+
+                    init() {
+                        if (!this.container) return;
+
+                        // Tạo dots navigation
+                        const dotsContainer = document.createElement('div');
+                        dotsContainer.className = 'slider-dots';
+                        this.slides.forEach((_, index) => {
+                            const dot = document.createElement('div');
+                            dot.className = `slider-dot ${index === 0 ? 'active' : ''}`;
+                            dot.addEventListener('click', () => this.goToSlide(index));
+                            dotsContainer.appendChild(dot);
+                        });
+                        this.container.appendChild(dotsContainer);
+
+                        // Event listeners
+                        if (this.prevBtn) this.prevBtn.addEventListener('click', () => this.prev());
+                        if (this.nextBtn) this.nextBtn.addEventListener('click', () => this.next());
+
+                        // Touch support cho mobile
+                        let touchStartX = 0;
+                        this.container.addEventListener('touchstart', (e) => {
+                            touchStartX = e.touches[0].clientX;
+                        });
+
+                        this.container.addEventListener('touchend', (e) => {
+                            const touchEndX = e.changedTouches[0].clientX;
+                            const diff = touchStartX - touchEndX;
+                            if (Math.abs(diff) > 50) {
+                                if (diff > 0) this.next();
+                                else this.prev();
+                            }
+                        });
+
+                        // Start autoplay
+                        this.startAutoplay();
+
+                        // Pause on hover
+                        this.container.addEventListener('mouseenter', () => this.stopAutoplay());
+                        this.container.addEventListener('mouseleave', () => this.startAutoplay());
+                    },
+
+                    updateSlides() {
+                        this.slides.forEach((slide, index) => {
+                            slide.classList.remove('active');
+                            if (index === this.current) slide.classList.add('active');
+                        });
+
+                        // Update dots
+                        const dots = document.querySelectorAll('.slider-dot');
+                        dots.forEach((dot, index) => {
+                            dot.classList.toggle('active', index === this.current);
+                        });
+                    },
+
+                    next() {
+                        this.current = (this.current + 1) % this.slides.length;
+                        this.updateSlides();
+                    },
+
+                    prev() {
+                        this.current = (this.current - 1 + this.slides.length) % this.slides.length;
+                        this.updateSlides();
+                    },
+
+                    goToSlide(index) {
+                        this.current = index;
+                        this.updateSlides();
+                    },
+
+                    startAutoplay() {
+                        this.interval = setInterval(() => this.next(), 5000);
+                    },
+
+                    stopAutoplay() {
+                        clearInterval(this.interval);
+                    }
+                };
+
+                slider.init();
+
+                // Category Tabs Enhancement
+                const initCategoryTabs = () => {
+                    const tabsContainer = document.querySelector('.category-tabs');
+                    if (!tabsContainer) return;
+
+                    // Đảm bảo category food hiển thị mặc định khi load trang
+                    const foodContent = document.querySelector('.category-content.food');
+                    if (foodContent) {
+                        foodContent.classList.add('active');
+                    }
+                    const foodTab = document.querySelector('.category-tab[data-category="food"]');
+                    if (foodTab) {
+                        foodTab.classList.add('active');
+                    }
+
+                    const tabs = tabsContainer.querySelectorAll('.category-tab');
+                    const contents = document.querySelectorAll('.category-content');
+
+                    tabs.forEach(tab => {
+                        tab.addEventListener('click', () => {
+                            const category = tab.dataset.category;
+
+                            // Remove active class from all tabs and contents
+                            tabs.forEach(t => t.classList.remove('active'));
+                            contents.forEach(c => c.classList.remove('active'));
+
+                            // Add active class to clicked tab and corresponding content
+                            tab.classList.add('active');
+                            const targetContent = document.querySelector(`.category-content.${category}`);
+                            if (targetContent) {
+                                targetContent.classList.add('active');
+                            }
+                        });
+                    });
+                };
+
+                initCategoryTabs();
+
+                const initAddToCart = () => {
+                    const buttons = document.querySelectorAll('.add-to-cart-btn');
+
+                    buttons.forEach(btn => {
+                        btn.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            const productId = this.dataset.productId;
+                            const currentUrl = window.location.href;
+
+                            // Add loading state
+                            this.classList.add('loading');
+                            this.disabled = true;
+
+                            // Gọi action ThemGioHang
+                            fetch(`/GioHang/ThemGioHang?id=${productId}&strURL=${encodeURIComponent(currentUrl)}`, {
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        // Cập nhật lại HTML của giỏ hàng
+                                        $.get('/GioHang/GioHangPartial', function (result) {
+                                            $('.store-actions__cart').html(result);
+                                        });
+
+                                        // Hiển thị thông báo thành công
+                                        showToast(data.message || 'Thêm vào giỏ hàng thành công', 'success');
+
+                                        // Thêm class success cho button
+                                        this.classList.add('success');
+                                        setTimeout(() => this.classList.remove('success'), 1000);
+                                    } else {
+                                        showToast(data.message || 'Không thể thêm vào giỏ hàng', 'error');
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    showToast('Có lỗi xảy ra khi thêm vào giỏ hàng', 'error');
+                                })
+                                .finally(() => {
+                                    // Reset button state
+                                    setTimeout(() => {
+                                        this.classList.remove('loading');
+                                        this.disabled = false;
+                                    }, 800);
+                                });
+                        });
+                    });
+                };
+
+                // Toast Notification System
+                const showToast = (message, type = 'success') => {
+                    const toast = document.createElement('div');
+                    toast.className = `toast toast-${type} show`;
+                    toast.innerHTML = `
+                                    <div class="toast-content">
+                                        <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                                        <span>${message}</span>
+                                    </div>
+                                `;
+
+                    // Create container if not exists
+                    let container = document.querySelector('.toast-container');
+                    if (!container) {
+                        container = document.createElement('div');
+                        container.className = 'toast-container';
+                        document.body.appendChild(container);
+                    }
+
+                    container.appendChild(toast);
+
+                    // Remove toast after animation
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                        setTimeout(() => toast.remove(), 300);
+                    }, 3000);
+                };
+
+                initAddToCart();
+
+                // Lazy Loading for Images
+                const lazyLoad = () => {
+                    const images = document.querySelectorAll('img[data-src]');
+
+                    const imageObserver = new IntersectionObserver((entries, observer) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                const img = entry.target;
+                                img.src = img.dataset.src;
+                                img.removeAttribute('data-src');
+                                img.classList.add('loaded');
+                                observer.unobserve(img);
+                            }
+                        });
+                    });
+
+                    images.forEach(img => imageObserver.observe(img));
+                };
+
+                lazyLoad();
+            });
+        </script>

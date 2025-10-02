@@ -1,0 +1,996 @@
+﻿@model PagedList.IPagedList<_24hstore.Models.SanPham>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "TimKiem";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<body>
+    <div class="body">
+        <div class="body__mainTitle">
+            <h2>Khám phá sản phẩm</h2>
+            @if (TempData["thongbaododai"] != null)
+            {
+                <h4 class="text-danger">@Html.Raw(TempData["thongbaododai"])</h4>
+            }
+            @if (TempData["thongbaodetrrong"] != null)
+            {
+                <h4 class="text-danger">@Html.Raw(TempData["thongbaodetrrong"])</h4>
+            }
+        </div>
+
+        @using (Html.BeginForm("KQ", "TimKiem", FormMethod.Get))
+        {
+            <div class="search-container">
+                <div class="search-header">
+                    <h3>Tìm kiếm sản phẩm</h3>
+                    <p>Khám phá hàng nghìn sản phẩm chất lượng</p>
+                </div>
+
+                <div class="search-options">
+                    <div class="search-option">
+                        <input type="radio" id="searchby" name="searchby" value="Name" checked>
+                        <label for="searchby">
+                            <i class="fas fa-tag"></i>
+                            Tên sản phẩm
+                        </label>
+                    </div>
+                    <div class="search-option">
+                        <input type="radio" id="searchby1" name="searchby" value="giakm">
+                        <label for="searchby1">
+                            <i class="fas fa-dollar-sign"></i>
+                            Giá
+                        </label>
+                    </div>
+                    <div class="search-option">
+                        <input type="radio" id="searchby2" name="searchby" value="danhmuc">
+                        <label for="searchby2">
+                            <i class="fas fa-th-large"></i>
+                            Danh mục
+                        </label>
+                    </div>
+                </div>
+
+                <div class="search-input-group">
+                    <input id="search" name="search" type="text"
+                           placeholder="Nhập từ khóa tìm kiếm..."
+                           autocomplete="off">
+                    <input type="hidden" name="gettxt" id="gettxt">
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                        Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        }
+</body>
+@if (Model != null)
+{
+    <div class="products-grid">
+        @foreach (var item in Model)
+        {
+            <a href="@Url.Action("Details", "SanPham", new { id = item.masp })"
+               class="product-card">
+                <div class="product__img">
+                    <img src="@(String.IsNullOrEmpty(item.hinh) ? "" : item.hinh)"
+                         alt="@item.tensp"
+                         onerror="this.classList.add('error')"
+                         loading="lazy">
+                    @if (item.giamgia == 0 || item.giamgia == null)
+                    {
+                        <div class="product__sale">
+                            <span class="badge-new">Mới</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="product__sale">
+                            <span class="badge-discount">-@item.giamgia%</span>
+                        </div>
+                    }
+                    <div class="product__quick-view">
+                        <i class="fas fa-eye"></i>
+                        Xem nhanh
+                    </div>
+                </div>
+                <div class="product__content">
+                    <div class="product__category">
+                        <span>@item.DanhMuc.tendanhmuc</span>
+                    </div>
+                    <div class="product__title">
+                        @item.tensp
+                    </div>
+                    <div class="product__price-wrapper">
+                        @if (!(item.giamgia == 0 || item.giamgia == null))
+                        {
+                            <div class="product__pride-oldPride">
+                                @String.Format("{0:N0}", item.giaban)₫
+                            </div>
+                        }
+                        <div class="product__pride-newPride">
+                            <span class="price-amount">@String.Format("{0:N0}", item.giakhuyenmai)</span>
+                            <span class="currencySymbol">₫</span>
+                        </div>
+                    </div>
+                    <div class="product__meta">
+                        <div class="product__stock">
+                            <i class="fas fa-check-circle"></i>
+                            Còn hàng
+                        </div>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+
+    <div class="pagination-container">
+        <div class="MenuTrang">
+            @Html.PagedListPager(Model, page => Url.Action("TimKiem", new { page = page, search = ViewBag.Search }))
+        </div>
+        @if (TempData["thongbao"] != null)
+        {
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                @Html.Raw(TempData["thongbao"])
+            </div>
+        }
+    </div>
+}
+
+<style>
+    /* Modern CSS Reset & Variables */
+    :root {
+        --primary: #1e3a8a;
+        --primary-light: #3b82f6;
+        --primary-dark: #1e40af;
+        --secondary: #dbeafe;
+        --accent: #60a5fa;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --background: #f8fafc;
+        --white: #ffffff;
+        --gradient-primary: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        --gradient-secondary: linear-gradient(135deg, #bfdbfe 0%, #dbeafe 100%);
+        --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+        --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+        --shadow-xl: 0 20px 25px rgba(0,0,0,0.15);
+        --radius-sm: 0.375rem;
+        --radius-md: 0.5rem;
+        --radius-lg: 1rem;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+        background: var(--background);
+        color: var(--text-primary);
+        line-height: 1.5;
+    }
+
+    /* Main Container Styles */
+    .body {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+    }
+
+    /* Header Section */
+    .body__mainTitle {
+        background: var(--gradient-primary);
+        padding: 3rem 2rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-xl);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .body__mainTitle::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffffff' fill-opacity='0.1' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z'/%3E%3C/svg%3E") center/64px 64px repeat;
+            opacity: 0.15;
+            z-index: 0;
+        }
+
+        .body__mainTitle h2 {
+            color: var(--white);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+    /* Search Section */
+    .search-container {
+        background: var(--white);
+        padding: 2rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        transform: translateY(-50px);
+        margin-top: 50px;
+    }
+
+    .search-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+        .search-header h3 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .search-header p {
+            color: var(--text-secondary);
+        }
+
+    .search-options {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .search-option {
+        position: relative;
+        padding: 0.5rem 1rem;
+        background: var(--secondary);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-block;
+        cursor: pointer;
+    }
+
+        .search-option:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .search-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .search-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            height: 100%;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+
+        .search-option input[type="radio"]:checked + label {
+            color: var(--primary-dark);
+        }
+
+            .search-option input[type="radio"]:checked + label::before {
+                content: '✓';
+                margin-right: 0.5rem;
+                background-color: #10b981;
+                color: white;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+    .search-input-group {
+        display: flex;
+        gap: 1rem;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+        .search-input-group input[type="text"] {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--secondary);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+            .search-input-group input[type="text"]:focus {
+                outline: none;
+                border-color: var(--primary-light);
+                box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+            }
+
+    .search-btn {
+        padding: 1rem 2rem;
+        background: var(--gradient-primary);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .search-btn i {
+            font-size: 1.2rem;
+        }
+
+    /* Products Grid */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        padding: 1rem;
+    }
+
+    .product-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        position: relative;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .product-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-card:hover::after {
+            opacity: 1;
+        }
+
+    .product__img {
+        position: relative;
+        padding-top: 100%;
+        overflow: hidden;
+        background: var(--secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .product__img img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            background: var(--secondary);
+        }
+
+            /* Add fallback styles */
+            .product__img img:not([src]),
+            .product__img img[src=""],
+            .product__img img[src="#"],
+            .product__img img[src="undefined"],
+            .product__img img.error {
+                opacity: 0;
+            }
+
+        /* Add placeholder styles */
+        .product__img::after {
+            content: '📷';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: var(--text-secondary);
+            opacity: 0.5;
+            z-index: 1;
+        }
+
+    .product-card:hover .product__img img {
+        transform: scale(1.1);
+    }
+
+    .product__sale {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        z-index: 2;
+    }
+
+    .product__content {
+        padding: 1.5rem;
+        background: var(--white);
+        position: relative;
+    }
+
+    .product__title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product__pride-oldPride {
+        color: var(--text-secondary);
+        text-decoration: line-through;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .product__pride-newPride {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .currencySymbol {
+        font-weight: 500;
+        font-size: 0.9em;
+    }
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .body__mainTitle {
+            padding: 2rem 1.5rem;
+        }
+
+            .body__mainTitle h2 {
+                font-size: 2rem;
+            }
+
+        .search-container {
+            padding: 1.5rem;
+        }
+
+        .search-options {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+
+        .search-input-group {
+            flex-direction: column;
+        }
+
+        .search-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+    }
+
+    /* Animation Keyframes */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideIn {
+        from {
+            transform: translateX(-100%);
+        }
+
+        to {
+            transform: translateX(0);
+        }
+    }
+
+    /* Loading States */
+    .loading {
+        position: relative;
+        overflow: hidden;
+    }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            animation: loading 1.5s infinite;
+        }
+
+    @@keyframes loading {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    /* Error States */
+    .text-danger {
+        color: #dc2626;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        background: #fee2e2;
+        border-radius: var(--radius-sm);
+        margin-top: 0.5rem;
+        animation: fadeIn 0.3s ease;
+    }
+    /* Additional Styles */
+    .product__quick-view {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -50px;
+        background: rgba(30, 58, 138, 0.9);
+        color: white;
+        padding: 0.75rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        opacity: 0;
+        cursor: pointer;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .product-card:hover .product__quick-view {
+        bottom: 0;
+        opacity: 1;
+    }
+
+    .badge-new, .badge-discount {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 60px;
+        height: 24px;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-new {
+        background: #10B981;
+        color: white;
+    }
+
+    .badge-discount {
+        background: #DC2626;
+        color: white;
+    }
+
+    .product__category {
+        margin-bottom: 0.5rem;
+    }
+
+        .product__category span {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+    .product__price-wrapper {
+        margin: 1rem 0;
+    }
+
+    .product__meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--secondary);
+    }
+
+    .product__stock {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: #10B981;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    /* Hover Effects */
+    .product-card {
+        position: relative;
+    }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: var(--radius-lg);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover::before {
+            border-color: var(--primary-light);
+        }
+
+    /* Loading Skeleton */
+    .skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @@keyframes loading {
+        0% {
+            background-position: 200% 0;
+        }
+
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    /* Responsive Enhancements */
+    @@media (max-width: 640px) {
+        .product__meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .product__quick-view {
+            display: none;
+        }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--secondary);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 4px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+    /*Menu Trang*/
+    .pagination-container {
+        margin-top: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0.5rem;
+    }
+
+    .MenuTrang {
+        margin: 1rem 0;
+        padding: 0.5rem 0;
+        width: 100%;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+        .pagination > li {
+            list-style: none;
+        }
+
+            .pagination > li > a,
+            .pagination > li > span {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                background: var(--white);
+                color: var(--text-primary);
+                border-radius: 50%;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                font-weight: 500;
+                border: 2px solid transparent;
+                box-shadow: var(--shadow-sm);
+            }
+
+                .pagination > li > a:hover {
+                    background: var(--primary-light);
+                    color: var(--white);
+                    transform: translateY(-2px);
+                    box-shadow: var(--shadow-md);
+                }
+
+        .pagination > .active > a,
+        .pagination > .active > span {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .pagination > .disabled > a,
+        .pagination > .disabled > span {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    /* Error message styles */
+    .error-message {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: #FEE2E2;
+        color: #DC2626;
+        border-radius: var(--radius-md);
+        margin-top: 1rem;
+        font-weight: 500;
+    }
+
+        .error-message i {
+            font-size: 1.25rem;
+            animation: bounceIcon 2s infinite;
+        }
+
+    /* Responsive styles */
+    @@media (max-width: 768px) {
+        .pagination-container {
+            padding: 1.5rem;
+        }
+
+        .pagination > li > a,
+        .pagination > li > span {
+            width: 35px;
+            height: 35px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .pagination > li > a,
+        .pagination > li > span {
+            width: 30px;
+            height: 30px;
+            font-size: 0.875rem;
+        }
+    }
+
+    /* Animation */
+    @@keyframes bounceIcon {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-3px);
+        }
+    }
+
+    /* Floating Action Button */
+    .floating-filters {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--gradient-primary);
+        color: white;
+        width: 56px;
+        height: 56px;
+        border-radius: 28px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s ease;
+        z-index: 100;
+    }
+
+    @@media (max-width: 768px) {
+        .floating-filters {
+            display: flex;
+        }
+    }
+
+    .floating-filters:hover {
+        transform: scale(1.1);
+    }
+
+    /* Toast Notifications */
+    .toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: white;
+        padding: 1rem 2rem;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        z-index: 1000;
+        animation: slideUp 0.3s ease;
+    }
+
+    @@keyframes slideUp {
+        from {
+            transform: translate(-50%, 100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+    }
+
+    .toast.success {
+        border-left: 4px solid #10B981;
+    }
+
+    .toast.error {
+        border-left: 4px solid #DC2626;
+    }
+
+    /* Button Ripple Effect */
+    .search-btn {
+        position: relative;
+        overflow: hidden;
+    }
+
+        .search-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .search-btn:active::after {
+            width: 200px;
+            height: 200px;
+            opacity: 0;
+        }
+</style>
+
+<script>
+    // Thêm hiệu ứng loading khi tìm kiếm
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const searchBtn = document.querySelector('.search-btn');
+        searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tìm...';
+        searchBtn.disabled = true;
+    });
+
+    // Hiệu ứng lazy loading cho ảnh
+    document.addEventListener('DOMContentLoaded', function () {
+        const productImages = document.querySelectorAll('.product__img img');
+
+        function handleImageError(img) {
+            // Add error class to show placeholder
+            img.classList.add('error');
+            // Set a default image or remove src attribute
+            img.removeAttribute('src');
+        }
+
+        function handleImageLoad(img) {
+            // Remove error class if image loads successfully
+            img.classList.remove('error');
+            // Add loaded class for fade in effect
+            img.classList.add('loaded');
+        }
+
+        productImages.forEach(img => {
+            // Handle image loading errors
+            img.onerror = () => handleImageError(img);
+            img.onload = () => handleImageLoad(img);
+
+            // If image is already loaded or has error
+            if (img.complete) {
+                if (img.naturalWidth === 0) {
+                    handleImageError(img);
+                } else {
+                    handleImageLoad(img);
+                }
+            }
+
+            // Add loading attribute for better performance
+            img.loading = 'lazy';
+        });
+    });
+
+    // Toast notification
+    function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${message}</span>
+        `;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+</script>

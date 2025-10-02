@@ -1,0 +1,288 @@
+﻿@model PagedList.IPagedList<_24hstore.Models.SanPham>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+    <link rel="stylesheet" href="~/Content/admin/css/admin.css">
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="stats-container">
+            <div class="stat-card revenue">
+                <div class="inner">
+                    <div class="stat-info">
+                        <h3>@String.Format("{0:N0}", @ViewBag.TongDoanhThu)</h3>
+                        <p>Tổng Doanh Thu</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion-social-usd-outline"></i>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <a href="#revenue-details">
+                        <span>Xem chi tiết</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="stat-card orders">
+                <div class="inner">
+                    <div class="stat-info">
+                        <h3>@ViewBag.TongDDH</h3>
+                        <p>Tổng Đơn Hàng</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion-android-cart"></i>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <a href="#orders-details">
+                        <span>Xem chi tiết</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="stat-card members">
+                <div class="inner">
+                    <div class="stat-info">
+                        <h3>@ViewBag.TongKhachHang</h3>
+                        <p>Thành Viên</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion-ios-people"></i>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <a href="#members-details">
+                        <span>Xem chi tiết</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="stat-card visitors">
+                <div class="inner">
+                    <div class="stat-info">
+                        <h3>@ViewBag.SoNguoiTruyCap</h3>
+                        <p>Lượt truy cập</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion ion-eye"></i>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <a href="#visitors-details">
+                        <span>Xem chi tiết</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="stat-card online">
+                <div class="inner">
+                    <div class="stat-info">
+                        <h3>@ViewBag.Online</h3>
+                        <p>Đang Online</p>
+                    </div>
+                    <div class="icon">
+                        <i class="ion ion-pie-graph"></i>
+                    </div>
+                </div>
+                <div class="stat-footer">
+                    <a href="#online-details">
+                        <span>Xem chi tiết</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-container">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Thống kê doanh số bán hàng</div>
+                    <div class="chart-options">
+                        <select id="chartPeriod">
+                            <option value="day">Theo ngày</option>
+                            <option value="week">Theo tuần</option>
+                            <option value="month" selected>Theo tháng</option>
+                            <option value="year">Theo năm</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartProduct"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Phân tích xu hướng</div>
+                    <div class="chart-options">
+                        <select id="trendMetric">
+                            <option value="revenue">Doanh thu</option>
+                            <option value="orders">Đơn hàng</option>
+                            <option value="customers">Khách hàng</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Biểu đồ doanh số
+    var salesCtx = document.getElementById('chartProduct');
+    var reparray = @Html.Raw(Json.Encode(ViewBag.REP));
+    var ages = @Html.Raw(Json.Encode(ViewBag.AGES));
+
+    var barChartData = {
+        labels: ages,
+        datasets: [{
+            label: 'Tổng bán được',
+            backgroundColor: '#0b9663',
+            borderRadius: 8,
+            borderWidth: 0,
+            data: reparray,
+            barThickness: 24,
+        }]
+    };
+
+    var salesChart = new Chart(salesCtx, {
+        type: 'bar',
+        data: barChartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14,
+                            family: "'Segoe UI', sans-serif"
+                        },
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    titleFont: {
+                        size: 14
+                    },
+                    bodyFont: {
+                        size: 13
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        drawBorder: false,
+                        color: '#e0e0e0'
+                    },
+                    ticks: {
+                        font: {
+                            size: 12
+                        },
+                        padding: 10
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            size: 12
+                        },
+                        padding: 10
+                    }
+                }
+            }
+        }
+    });
+
+    // Biểu đồ xu hướng
+    var trendCtx = document.getElementById('trendChart');
+    var trendData = {
+        labels: ages,
+        datasets: [{
+            label: 'Xu hướng tăng trưởng',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            borderColor: '#4bc0c0',
+            borderWidth: 2,
+            pointRadius: 4,
+            pointBackgroundColor: '#4bc0c0',
+            fill: true,
+            data: reparray.map(value => value * 1.1), // Giả lập dữ liệu xu hướng
+            tension: 0.3
+        }]
+    };
+
+    var trendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: trendData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14,
+                            family: "'Segoe UI', sans-serif"
+                        },
+                        padding: 20
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        drawBorder: false,
+                        color: '#e0e0e0'
+                    },
+                    ticks: {
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Xử lý sự kiện thay đổi khoảng thời gian
+    document.getElementById('chartPeriod').addEventListener('change', function(e) {
+        // Thêm logic cập nhật dữ liệu theo khoảng thời gian
+    });
+
+    // Xử lý sự kiện thay đổi metric xu hướng
+    document.getElementById('trendMetric').addEventListener('change', function(e) {
+        // Thêm logic cập nhật dữ liệu theo metric
+    });
+</script>

@@ -1,0 +1,246 @@
+﻿@model _24hstore.Models.DanhMuc
+@{
+    ViewBag.Title = "Thêm danh mục";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-plus-circle"></i>
+        Thêm Danh Mục Mới
+    </h1>
+</div>
+
+<div class="form-card">
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="form-group">
+            <div class="input-group">
+                <label class="form-label">
+                    <i class="fas fa-tag"></i>
+                    Tên danh mục
+                    <span class="required">*</span>
+                </label>
+                <div class="input-wrapper">
+                    @Html.EditorFor(model => model.tendanhmuc, new { htmlAttributes = new { @class = "form-input", @required = "required", placeholder = "Nhập tên danh mục" } })
+                    @Html.ValidationMessageFor(model => model.tendanhmuc, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="input-group">
+                <label class="form-label">
+                    <i class="fas fa-sitemap"></i>
+                    @Html.LabelFor(model => model.ParentID)
+                    <span class="optional">(Không bắt buộc)</span>
+                </label>
+                <div class="input-wrapper">
+                    @Html.EditorFor(model => model.ParentID, new { htmlAttributes = new { @class = "form-input", placeholder = "Nhập ID danh mục cha" } })
+                    @Html.ValidationMessageFor(model => model.ParentID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button type="submit" class="save-button">
+                <i class="fas fa-save"></i>
+                Tạo Mới
+            </button>
+            <a href="@Url.Action("Index", "DanhMuc")" class="cancel-button">
+                <i class="fas fa-arrow-left"></i>
+                Quay Lại
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #ff9f43 0%, #ff7e1f 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(255, 159, 67, 0.25);
+        color: white;
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+        animation: rotate 20s linear infinite;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        animation: slideUp 0.5s ease-out;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-label {
+        color: #666;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .required {
+        color: #ef4444;
+        font-weight: 500;
+    }
+
+    .optional {
+        color: #999;
+        font-size: 0.75rem;
+        font-weight: normal;
+        margin-left: 0.5rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #fff0e5;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .form-input:focus {
+        border-color: #ff9f43;
+        box-shadow: 0 0 0 4px rgba(255, 159, 67, 0.1);
+    }
+
+    .text-danger {
+        color: #ef4444;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #fff0e5;
+    }
+
+    .save-button, .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .save-button {
+        background: #ff9f43;
+        color: white;
+    }
+
+    .save-button:hover {
+        background: #ff7e1f;
+        transform: translateY(-2px);
+    }
+
+    .cancel-button {
+        background: #f3f4f6;
+        color: #666;
+        text-decoration: none;
+    }
+
+    .cancel-button:hover {
+        background: #e5e7eb;
+        transform: translateY(-2px);
+    }
+
+    @@keyframes rotate {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .save-button, .cancel-button {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

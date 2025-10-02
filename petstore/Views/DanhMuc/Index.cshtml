@@ -1,0 +1,290 @@
+﻿@model IEnumerable<_24hstore.Models.DanhMuc>
+@{
+    ViewBag.Title = "Danh mục sản phẩm";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<div class="container">
+    <div class="dashboard-header">
+        <h1 class="page-title">
+            <i class="fas fa-boxes"></i>
+            Quản lý Danh mục Sản phẩm
+        </h1>
+        <div class="stats">
+            <div class="stat-item">
+                <div>Tổng số danh mục</div>
+                <div class="stat-value">@Model.Count()</div>
+            </div>
+            <div class="stat-item">
+                <div>Cập nhật lần cuối</div>
+                <div class="stat-value">@DateTime.Now.ToString("dd/MM/yyyy")</div>
+            </div>
+        </div>
+    </div>
+
+    <a href="@Url.Action("Create", "DanhMuc")" class="create-button">
+        <i class="fas fa-plus-circle"></i>
+        Thêm danh mục mới
+    </a>
+
+    <div class="catalog-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên Danh Mục</th>
+                    <th>Chức năng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="id-badge">
+                                @Html.DisplayFor(modelItem => item.idDanhmuc)
+                            </div>
+                        </td>
+                        <td>
+                            <div class="category-name">
+                                @Html.DisplayFor(modelItem => item.tendanhmuc)
+                            </div>
+                        </td>
+                        <td class="action-links">
+                            <a href="@Url.Action("Details", "DanhMuc", new { id = item.idDanhmuc })" class="action-button view-button">
+                                <i class="fa-solid fa-eye"></i>
+                                Xem
+                            </a>
+                            <a href="@Url.Action("Edit", "DanhMuc", new { id = item.idDanhmuc })" class="action-button edit-button">
+                                <i class="fas fa-edit"></i>
+                                Sửa
+                            </a>
+                            <a href="@Url.Action("Delete", "DanhMuc", new { id = item.idDanhmuc })" class="action-button delete-button">
+                                <i class="fa-solid fa-trash-can"></i>
+                                Xóa
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="back-link">
+        @Html.ActionLink("Quay lại", "Index", "Admin", null, new { @class = "back-button" })
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #ff9f43 0%, #ff7e1f 100%);
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(255, 159, 67, 0.25);
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @@keyframes rotate {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stats {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-top: 0.5rem;
+    }
+
+    .create-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #ff9f43;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(255, 159, 67, 0.1);
+    }
+
+    .create-button:hover {
+        transform: translateY(-2px);
+        background: #ff7e1f;
+        box-shadow: 0 10px 15px -3px rgba(255, 159, 67, 0.2);
+    }
+
+    .catalog-table {
+        width: 100%;
+        background: white;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .catalog-table table {
+        width: 100%;
+    }
+
+    .catalog-table th {
+        background: #fff8f3;
+        padding: 1.25rem 1rem;
+        text-align: left;
+        color: #ff7e1f;
+        font-weight: 600;
+        border-bottom: 2px solid #ffe5d3;
+    }
+
+    .catalog-table td {
+        padding: 1.25rem 1rem;
+        border-bottom: 1px solid #fff0e5;
+        color: #666;
+    }
+
+    .catalog-table tr:hover td {
+        background: #fff8f3;
+    }
+
+    .id-badge {
+        font-weight: 600;
+        color: #ff7e1f;
+    }
+
+    .category-name {
+        font-weight: 500;
+    }
+
+    .action-links {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-button {
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .view-button {
+        background: #fff8f3;
+        color: #ff9f43;
+    }
+
+    .view-button:hover {
+        background: #ffe5d3;
+    }
+
+    .edit-button {
+        background: #e0e7ff;
+        color: #4f46e5;
+    }
+
+    .edit-button:hover {
+        background: #c7d2fe;
+    }
+
+    .delete-button {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+    .delete-button:hover {
+        background: #fecaca;
+    }
+
+    .back-link {
+        margin-top: 2rem;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, #ff9f43 0%, #ff7e1f 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px -3px rgba(255, 159, 67, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .back-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px -3px rgba(255, 159, 67, 0.5);
+        background: linear-gradient(135deg, #ff8f33 0%, #ff6e0f 100%);
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .catalog-table tbody tr {
+        animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    .catalog-table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+    .catalog-table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+    .catalog-table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+</style>
